@@ -1,4 +1,4 @@
-// Scripted demo responses used when OPENAI_API_KEY is not set.
+// Scripted demo responses used when GEMINI_API_KEY is not set.
 // Simulates a realistic health conversation so the app can be demoed without a live API key.
 
 const DEMO_STREAM_RESPONSES = [
@@ -20,7 +20,7 @@ const DEMO_STREAM_RESPONSES = [
   <li>🔴 <strong>Sleep</strong> — if you're getting less than 7–8 hours consistently, this is worth prioritising. Sleep deprivation is linked to higher cardiovascular risk.</li>
 </ul>
 <p>Your <strong>health score</strong> has been updated — keep chatting to refine it further!</p>
-<p><em>⚕️ This is a scripted demo response. In production, GPT-4o analyses your specific inputs.</em></p>`,
+<p><em>⚕️ This is a scripted demo response. In production, Gemini analyses your specific inputs.</em></p>`,
 
   `<p>Great conversation so far! Here's a summary of your health profile:</p>
 <ul>

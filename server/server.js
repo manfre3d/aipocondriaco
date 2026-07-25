@@ -63,7 +63,6 @@ function logger(req, res, next) {
 //-------------------------------------------------------
 // server listening start
 app.listen(port, () => {
-    // console.log(openai)
     const mode = process.env.GEMINI_API_KEY ? "live" : "demo";
     console.log(`Server listening on port ${port} [${mode} mode]`);
 });

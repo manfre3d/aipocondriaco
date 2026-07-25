@@ -10,11 +10,11 @@ An AI-powered web app that playfully embraces hypochondria — users chat with a
 
 ## What it does
 
-1. **Intro & login** — users land on an animated intro page and log in (or use the demo account).
-2. **AI chat** — a streaming conversation with a Gemini-backed "doctor" that collects symptoms and personal details.
-3. **Health score** — after the chat the AI produces an over-the-top health assessment.
-4. **AI portrait** — Gemini generates a custom image illustrating the user's fictional condition.
-5. **Demo mode** — when no `GEMINI_API_KEY` is set the app runs with scripted responses and a placeholder image, so the full flow can be experienced without an API key.
+1. **Intro & auth** — an animated landing page, then login or registration. Credentials are not stored or verified: the backend only validates the input format and returns a random `sessionId` (UUID).
+2. **AI chat** — a streaming conversation (SSE) with a Gemini-backed "doctor" that collects symptoms and personal details. Replies come back as HTML and are injected through `innerHTML`.
+3. **Health score** — after every exchange the model returns a 0–100 score, rendered with an up / down / flat trend indicator.
+4. **AI portrait** — two-step generation: the text model writes an Italian physical description, then the image model renders it. The image is returned as a base64 `data:` URL and refreshed every other exchange.
+5. **Demo mode** — with no `GEMINI_API_KEY` the server serves scripted responses, a fixed profile, a rising score sequence and a DiceBear avatar, so the whole flow can be explored without an API key or a database.
 
 ---
 
@@ -22,11 +22,43 @@ An AI-powered web app that playfully embraces hypochondria — users chat with a
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | Angular 17+ (standalone components, SSR-ready) |
-| Backend | Node.js / Express |
-| AI | Google Gemini (text + image generation via `@google/generative-ai`) |
-| Database | PostgreSQL (`pg`) |
-| Hosting | Render |
+| Frontend | Angular 17 (standalone components), Angular Material + CDK 17, Bootstrap 5, SCSS |
+| Build | Angular `application` builder → `frontend/dist/frontend/browser` (browser-only, no SSR) |
+| Backend | Node.js / Express 4 |
+| AI | Google Gemini via `@google/generative-ai` — `gemini-2.0-flash` (text), `gemini-2.0-flash-exp-image-generation` (images) |
+| Database | PostgreSQL (`pg`) — legacy CRUD layer, not used by the chat flow |
+| Hosting | Render (Express serves the Angular build) |
+
+---
+
+## Architecture notes
+
+- **Session isolation** — the frontend keeps a `sessionId` in `localStorage`; an `HttpInterceptor` (and the raw `fetch` used for streaming) sends it as the `X-Session-ID` header. The backend holds one conversation per session in an in-memory `Map`, so history is lost on restart.
+- **Streaming** — `POST /prompts/stream` writes SSE frames (`data: {"delta":"…"}`, terminated by `data: [DONE]`); the client reads the `ReadableStream` and re-enters change detection with `NgZone.run()`.
+- **Route guard** — `authGuard` redirects to `/` when no `sessionId` is present.
+- **Client persistence** — chat history is mirrored in `localStorage` under `aip_messages_<sessionId>`.
+- **Language split** — the UI is in English, while the system prompt and the extracted profile are in Italian; `data.service.ts` maps the Italian keys to English labels.
+- **Responsive** — the sidebar collapses below the 768px breakpoint.
+
+---
+
+## API
+
+Every `/prompts` endpoint is scoped by the `X-Session-ID` header (falls back to `default` when absent).
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| `POST` | `/auth/login` | Accepts any email + password, returns `{ sessionId }` |
+| `POST` | `/auth/register` | Validates name, email format, password (min 6 chars) and confirmation, returns `{ sessionId }` |
+| `POST` | `/prompts/stream` | Streaming chat reply (SSE) |
+| `POST` | `/prompts/conversation` | Non-streaming chat reply |
+| `GET` | `/prompts/conversation` | Current conversation history |
+| `DELETE` | `/prompts/conversation` | Reset the session |
+| `GET` | `/prompts/healthScore` | `{ healthScore }`, 0–100 |
+| `GET` | `/prompts/userInfo` | Extracted key-value health profile |
+| `GET` | `/prompts/generateImage` | `{ image_url, description }` |
+
+`/utenti`, `/patologie` and `/attivitaFisiche` are also mounted but belong to the earlier database-backed version and are never called by the frontend.
 
 ---
 
@@ -34,18 +66,23 @@ An AI-powered web app that playfully embraces hypochondria — users chat with a
 
 ```
 AiPocondriaco/
-├── frontend/          # Angular app
+├── docs/                                  # screenshot used in this README
+├── frontend/                              # Angular app
 │   └── src/app/
-│       ├── pages/     # intro, login, homepage, error-page
-│       ├── services/  # data service, auth
-│       ├── guards/    # auth guard
-│       └── ...
-└── server/            # Express API
-    ├── routes/        # prompts, auth, utenti, patologie, attivitaFisiche
-    ├── mock/          # demo scripted responses
-    ├── database/      # PostgreSQL helpers
-    ├── constants.js
-    ├── utils.js
+│       ├── pages/                         # intro, login, homepage, error-page
+│       ├── services/web.service.ts        # HTTP client + fetch-based streaming
+│       ├── data.service.ts                # Italian → English profile key mapping
+│       ├── guards/auth.guard.ts           # protects /homepage
+│       ├── interceptors/session.interceptor.ts   # adds X-Session-ID
+│       ├── image-modal/                   # full-size avatar dialog
+│       ├── user-info-modal/               # extracted profile dialog
+│       └── loading-spinner/
+└── server/                                # Express API
+    ├── routes/                            # prompts, auth + legacy CRUD routes
+    ├── mock/demo.js                       # scripted demo-mode responses
+    ├── database/                          # pg config, models, services (legacy)
+    ├── constants.js                       # model ids + prompt templates
+    ├── utils.js                           # response cleaning / JSON sanitising
     └── server.js
 ```
 
@@ -56,16 +93,16 @@ AiPocondriaco/
 ### Prerequisites
 
 - Node.js 18+
-- PostgreSQL instance
-- Google Gemini API key (optional — omit for demo mode)
+- A Google Gemini API key (optional — omit it to run in demo mode)
+- PostgreSQL is **not** required: the chat flow never touches the database
 
 ### Backend
 
 ```bash
 cd server
-cp .env.example .env   # fill in DB_URL and optionally GEMINI_API_KEY
 npm install
-npm run devStart
+# optional: create a .env file with GEMINI_API_KEY=... (and PORT=... if 3000 is taken)
+npm run devStart        # nodemon on http://localhost:3000
 ```
 
 ### Frontend
@@ -73,10 +110,19 @@ npm run devStart
 ```bash
 cd frontend
 npm install
-ng serve
+ng serve                # http://localhost:4200
 ```
 
-The Angular dev server proxies API calls to `localhost:3000`. For a production-like setup, build the frontend (`ng build`) and let the Express server serve the `dist/` folder — that is how the Render deployment works.
+There is no dev proxy: `WebService.getRadix()` targets `http://localhost:3000/` when the host is `localhost` and the current origin otherwise. Express enables CORS, so the two dev servers talk to each other directly.
+
+### Production-like run
+
+```bash
+cd frontend && ng build
+cd ../server && node server.js
+```
+
+`server.js` serves `frontend/dist/frontend/browser` as static files and falls back to `index.html` for client-side routing — that is how the Render deployment works.
 
 ---
 
@@ -84,12 +130,21 @@ The Angular dev server proxies API calls to `localhost:3000`. For a production-l
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `PORT` | No | Server port (default `3000`) |
 | `GEMINI_API_KEY` | No | Gemini API key; omit to run in demo mode |
-| `DATABASE_URL` | Yes (live) | PostgreSQL connection string |
+| `PORT` | No | Server port (default `3000`) |
+
+No database URL is read from the environment: `server/database/config/db.js` holds hardcoded local credentials and swallows connection errors, so the app boots fine without PostgreSQL.
 
 ---
 
 ## Demo mode
 
-When `GEMINI_API_KEY` is not set the server logs a warning and falls back to pre-scripted streaming responses and a static placeholder image. No API key or database is needed to explore the full UI flow.
+When `GEMINI_API_KEY` is missing, `server.js` logs a warning, reports `demo` mode on startup and exports `null` in place of the Gemini client. Every AI route then falls back to `server/mock/demo.js`: four scripted HTML replies streamed chunk by chunk, a fixed user profile, a rising score sequence (65 → 78) that exercises the trend indicator, and a DiceBear avatar URL.
+
+---
+
+## Known limitations
+
+- Authentication is cosmetic — no password check, no user persistence, any credentials work.
+- Conversations live in server memory and are lost on restart.
+- The PostgreSQL layer under `server/database/` is unused legacy code from the original project.
