@@ -4,7 +4,7 @@ An AI-powered web app that playfully embraces hypochondria — users chat with a
 
 **Live demo:** https://aipocondriaco.onrender.com
 
-![AiPocondria intro screen](docs/screenshot.png)
+![AiPocondriaco intro screen](docs/screenshot.png)
 
 ---
 

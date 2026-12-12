@@ -2,7 +2,7 @@
 // Simulates a realistic health conversation so the app can be demoed without a live API key.
 
 const DEMO_STREAM_RESPONSES = [
-  `<p>Hi! I'm <strong>AiPocondria</strong>, your personal AI health companion 🩺</p>
+  `<p>Hi! I'm <strong>AiPocondriaco</strong>, your personal AI health companion 🩺</p>
 <p>Tell me a bit about yourself — your age, lifestyle, any symptoms you've noticed — and I'll start building your health profile and score in real time.</p>
 <p>You can ask me about:</p>
 <ul>
