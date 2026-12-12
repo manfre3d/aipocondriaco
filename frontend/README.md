@@ -1,4 +1,4 @@
-# AiPocondria — Frontend
+# AiPocondriaco — Frontend
 
 Angular 17 app (standalone components, `application` builder) generated with Angular CLI 17.3.1.
 For the full picture — architecture, API and deployment — see the [root README](../README.md).

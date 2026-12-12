@@ -20,7 +20,7 @@ interface Message {
 
 const STORAGE_KEY_PREFIX = 'aip_messages_';
 const INITIAL_WELCOME: Message = {
-  text: 'Hello! I\'m AiPocondria, your personal AI health companion. Tell me about yourself or any health concerns you\'d like to discuss.',
+  text: 'Hello! I\'m AiPocondriaco, your personal AI health companion. Tell me about yourself or any health concerns you\'d like to discuss.',
   type: 'system',
   time: '',
 };
