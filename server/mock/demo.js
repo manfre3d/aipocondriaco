@@ -1,72 +1,64 @@
-// Scripted demo responses used when GEMINI_API_KEY is not set.
-// Simulates a realistic health conversation so the app can be demoed without a live API key.
+// Scripted consultation used when GEMINI_API_KEY is not set.
+// Whatever the patient declares, the Doctor blames the elbow: the replies hold for any symptom.
 
-const DEMO_STREAM_RESPONSES = [
-  `<p>Hi! I'm <strong>AiPocondriaco</strong>, your personal AI health companion 🩺</p>
-<p>Tell me a bit about yourself — your age, lifestyle, any symptoms you've noticed — and I'll start building your health profile and score in real time.</p>
-<p>You can ask me about:</p>
+const DEMO_REPLIES = [
+  `<p>Come temevo. Nessuno entra qui con un sintomo solo: quello che mi racconta è la copertura.</p>
+<p>Mentre parlava ho compilato la scheda a occhio: ventinove anni, settantadue chili, un metro e settantasei. Se qualche dato non le torna, è il male che confonde le acque.</p>
+<h4>Prime osservazioni</h4>
 <ul>
-  <li><strong>Symptoms</strong> you're experiencing</li>
-  <li><strong>Diet &amp; nutrition</strong> advice</li>
-  <li><strong>Exercise</strong> and fitness</li>
-  <li><strong>Sleep</strong> quality and habits</li>
+<li>Il sintomo: troppo piccolo per essere innocente.</li>
+<li>Alimentazione: equilibrata, con qualche eccesso. Gli eccessi li ho visti, l'equilibrio lo sto ancora cercando.</li>
+<li>Gomito sinistro: ha tremato quando ho detto "gomito". Ne riparleremo.</li>
 </ul>
-<p><em>⚕️ Note: I'm a demo assistant — always consult a doctor for medical decisions.</em></p>`,
+<p>Mi dica il resto. E non cerchi di proteggermi.</p>`,
 
-  `<p>Thanks for sharing that! Based on what you've told me so far, here are a few observations:</p>
+  `<p>Si sieda. Anzi no, resti in piedi: potrebbe non rialzarsi.</p>
+<p>Tutto quello che mi confessa porta allo stesso punto: un prurito al gomito sinistro, a ventinove anni, dopo appena sette ore di sonno. Se ancora non lo sente, è il segno peggiore. Ho visto casi simili solo nei libri, e quei libri finivano male.</p>
+<h4>Quadro clinico provvisorio</h4>
 <ul>
-  <li>🟡 <strong>Activity level</strong> — moderate activity is a great foundation. Aim for at least 150 minutes of moderate exercise per week (WHO guidelines).</li>
-  <li>🟢 <strong>Hydration</strong> — staying well hydrated supports circulation, digestion, and cognitive function.</li>
-  <li>🔴 <strong>Sleep</strong> — if you're getting less than 7–8 hours consistently, this is worth prioritising. Sleep deprivation is linked to higher cardiovascular risk.</li>
+<li>Gomito: sospetta ribellione articolare in fase avanzata.</li>
+<li>Sonno: sette ore sono il numero di chi ha qualcosa da nascondere.</li>
+<li>Camminata quotidiana: un evidente tentativo di fuga dal proprio destino.</li>
 </ul>
-<p>Your <strong>health score</strong> has been updated — keep chatting to refine it further!</p>
-<p><em>⚕️ This is a scripted demo response. In production, Gemini analyses your specific inputs.</em></p>`,
+<p>Avverta i parenti. Con calma, ma li avverta.</p>`,
 
-  `<p>Great conversation so far! Here's a summary of your health profile:</p>
+  `<p>Ho consultato i colleghi. Uno ha chiuso la porta, l'altro ha chiuso lo studio.</p>
+<p>Quello che lei chiama un altro sintomo, io lo chiamo un complice. Il gomito non agisce più da solo: sta facendo proseliti.</p>
+<h4>Evoluzione del quadro</h4>
 <ul>
-  <li>🏃 <strong>Physical activity:</strong> Regular movement detected — well done!</li>
-  <li>🍎 <strong>Diet:</strong> Consider increasing fibre intake (vegetables, legumes, whole grains).</li>
-  <li>😴 <strong>Sleep:</strong> Aim for consistent sleep and wake times to improve sleep quality.</li>
-  <li>💧 <strong>Hydration:</strong> Target 2–2.5L of water per day.</li>
+<li>Gomito sinistro: ha smesso di collaborare e chiede un avvocato.</li>
+<li>Gomito destro: si dichiara estraneo ai fatti. Non gli credo.</li>
+<li>Peso: settantadue chili, di cui almeno due di cattivi presagi.</li>
 </ul>
-<p>Your <strong>AI avatar</strong> in the sidebar will evolve as I learn more about you. Click the image to see it full-size!</p>
-<p><em>⚕️ Always seek professional medical advice for diagnosis or treatment.</em></p>`,
+<p>Il ritrattista è già in corridoio. Scelga la cornice, finché può indicarla.</p>`,
 
-  `<p>Excellent — your profile is filling out nicely! A few personalised tips based on our conversation:</p>
-<ol>
-  <li>🧘 Try a 10-minute mindfulness session daily to reduce cortisol and improve focus.</li>
-  <li>🚶 A 20-minute walk after meals can lower blood sugar spikes by up to 30%.</li>
-  <li>🥗 Swap one processed snack per day for a handful of mixed nuts or fresh fruit.</li>
-</ol>
-<p>These small, consistent habits compound significantly over time.</p>
-<p><em>⚕️ Demo mode — this conversation resets on logout. Sign in again to start fresh.</em></p>`,
+  `<p>Non aggiunga altro. Qualunque cosa mi dica, il misuratore ha già parlato, e poi si è fatto il segno della croce.</p>
+<p>Segna tre. Gli altri novantasette se li è presi il gomito, e non intende restituirli.</p>
+<h4>Verdetto</h4>
+<ul>
+<li>Diagnosi: sindrome del gomito ribelle, forma melodrammatica.</li>
+<li>Prognosi: riservata, come i posti in prima fila.</li>
+<li>Eredità: tutto al gomito destro, assolto per mancanza di prove.</li>
+</ul>
+<p>Vada a vedere il suo ritratto. È molto somigliante, soprattutto nel gomito.</p>`,
 ];
 
-const DEMO_USER_INFO = {
-  Nome: "Demo",
-  Età: "29",
-  Peso: "72kg",
-  Altezza: "1.76m",
-  Sesso: "Non specificato",
-  AttivitaFisica: "Camminata quotidiana",
-  Alimentazione: "Equilibrata con qualche eccesso",
-  Sonno: "Circa 7 ore per notte",
+const DEMO_HEALTH_SCORES = [64, 41, 17, 3];
+
+const DEMO_PATIENT_RECORD = {
+  "Età": "29 anni",
+  "Peso": "72 kg",
+  "Altezza": "1,76 m",
+  "Attività fisica": "Camminata quotidiana",
+  "Alimentazione": "Equilibrata, con qualche eccesso",
+  "Sonno": "Circa 7 ore per notte",
 };
 
-// Health score ramps up across the conversation to show the trend feature
-const DEMO_HEALTH_SCORES = [65, 70, 74, 78];
+const DEMO_PORTRAIT = {
+  image_url: "/assets/portraits/gomito-ribelle.svg",
+  title: "Sindrome del gomito ribelle",
+  description:
+    "Un individuo alto come un girasole che ogni mattina cammina guardandosi il gomito con sospetto, come se potesse scappare da un momento all'altro.",
+};
 
-// DiceBear generates a consistent cartoon avatar — works as a standard <img src>
-const DEMO_IMAGE_URL =
-  "https://api.dicebear.com/9.x/avataaars/svg?seed=AiPocondria&backgroundColor=b6e3f4&radius=12";
-
-// Streams `text` as SSE chunks, simulating token-by-token delivery
-async function streamText(res, text) {
-  const chunks = text.match(/.{1,4}/gs) || [];
-  for (const chunk of chunks) {
-    res.write(`data: ${JSON.stringify({ delta: chunk })}\n\n`);
-    await new Promise((r) => setTimeout(r, 18));
-  }
-}
-
-module.exports = { DEMO_STREAM_RESPONSES, DEMO_USER_INFO, DEMO_HEALTH_SCORES, DEMO_IMAGE_URL, streamText };
+module.exports = { DEMO_REPLIES, DEMO_HEALTH_SCORES, DEMO_PATIENT_RECORD, DEMO_PORTRAIT };

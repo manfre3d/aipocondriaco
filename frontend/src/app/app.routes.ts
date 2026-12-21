@@ -1,14 +1,12 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './pages/login/login.component';
-import { HomepageComponent } from './pages/homepage/homepage.component';
+import { ConsultationComponent } from './pages/consultation/consultation.component';
 import { ErrorPageComponent } from './pages/error-page/error-page.component';
 import { IntroComponent } from './pages/intro/intro.component';
-import { authGuard } from './guards/auth.guard';
+import { VerdictComponent } from './pages/verdict/verdict.component';
 
 export const routes: Routes = [
-  { path: '', component: IntroComponent, data: { animation: 'IntroPage' } },
-  { path: 'login', component: LoginComponent },
-  { path: 'homepage', component: HomepageComponent, canActivate: [authGuard], data: { animation: 'HomePage' } },
-  { path: 'error', component: ErrorPageComponent },
-  { path: '**', redirectTo: '/error' },
+  { path: '', component: IntroComponent, title: 'AiPocondriaco' },
+  { path: 'consulto', component: ConsultationComponent, title: 'Consulto | AiPocondriaco' },
+  { path: 'referto', component: VerdictComponent, title: 'Referto | AiPocondriaco' },
+  { path: '**', component: ErrorPageComponent, title: 'Pagina smarrita | AiPocondriaco' },
 ];

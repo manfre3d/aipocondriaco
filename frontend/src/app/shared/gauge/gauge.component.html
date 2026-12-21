@@ -1,0 +1,12 @@
+<svg viewBox="0 0 600 330" role="img" [attr.aria-label]="label()">
+  <path class="rim" [attr.d]="rim" />
+  @for (band of bands; track band.name) {
+    <path class="band" [attr.d]="band.path" [style.stroke]="band.color" />
+    <text class="band-label" dy="8" [attr.transform]="band.labelTransform" [style.fill]="band.labelColor">{{ band.name }}</text>
+  }
+  @for (tick of ticks; track $index) {
+    <line class="tick" [attr.x1]="tick.x1" [attr.y1]="tick.y1" [attr.x2]="tick.x2" [attr.y2]="tick.y2" />
+  }
+  <path class="needle" [class.needle--swing]="swing()" [style.--rotation]="rotation()" d="M300 291 L520 300 L300 309 Z" />
+  <circle class="hub" cx="300" cy="300" r="24" />
+</svg>

@@ -1,0 +1,44 @@
+@if (store.score() !== null) {
+  <main class="verdict">
+    <section class="measure">
+      <h1>Il misuratore di sventura, dopo {{ messageCount() }}</h1>
+      <app-gauge class="gauge" [value]="store.score()!" [swing]="true" />
+      <p class="score">{{ store.score() }}<small>/100</small></p>
+      <p class="zone" [style.background]="zone().color" [style.color]="zone().labelColor">{{ zone().name }}</p>
+      <p class="history">Salute per messaggio: {{ history() }}. Numeri inventati dal Dottore, con grande convinzione.</p>
+    </section>
+
+    <section class="medallion">
+      <div class="oval">
+        @if (portraitError(); as message) {
+          <div class="oval__note" role="alert">
+            <p>{{ message }}</p>
+            <button class="retry" type="button" (click)="paint()">Richiamate il ritrattista</button>
+          </div>
+        } @else if (store.portrait()) {
+          <img [src]="store.portrait()!.image_url" [alt]="'Ritratto del paziente: ' + store.portrait()!.title" (error)="onImageError()" />
+        } @else {
+          <p class="oval__note" role="status">Il ritrattista è al lavoro. Non muovetevi.</p>
+        }
+      </div>
+      @if (store.portrait(); as portrait) {
+        <h2>{{ portrait.title }}</h2>
+        <p class="description">{{ portrait.description }}</p>
+      }
+      <div class="actions">
+        <button class="btn" type="button" [disabled]="store.painting() || !store.verdictReady()" (click)="startOver()">Nuovo consulto</button>
+        <a class="btn btn--quiet" routerLink="/consulto">Rileggi il consulto</a>
+      </div>
+      @if (resetError(); as message) {
+        <p class="reset-error" role="alert">{{ message }}</p>
+      }
+      <p class="disclaimer">Diagnosi e ritratto sono immaginari: il Dottore è una commedia. Per un malanno vero rivolgetevi al vostro medico.</p>
+    </section>
+  </main>
+} @else {
+  <main class="empty">
+    <h1>Nessun verdetto, per ora</h1>
+    <p>Il misuratore non ha ancora misurato nulla. Dichiarate un sintomo al Dottore e il referto comparirà qui.</p>
+    <a class="btn" routerLink="/consulto">Vai al consulto</a>
+  </main>
+}

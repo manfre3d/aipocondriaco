@@ -1,39 +1,29 @@
-<div class="landing-wrapper">
+<main class="poster">
+  <header class="poster__head">
+    <p class="arc">Gran consulto drammatico, tutti i giorni</p>
+    <h1>Il Dottor <span class="name">AiPocondriaco</span></h1>
+    <p class="poster__promise">vi visita in diretta, <span>e non vi lascia speranze</span></p>
+  </header>
 
-  <div class="hero">
-    <div class="hero-icon">
-      <img src="../../../assets/images/pixel-heart-heart.png" alt="Health Icon" />
+  <section class="dial poster__dial frame">
+    <app-gauge [value]="100" />
+    <h2>Il misuratore di sventura</h2>
+    <p>Prima del consulto segna Florido. <span>Non durerà.</span></p>
+  </section>
+
+  <div class="text">
+    <p class="claim">
+      Dichiarate un sintomo qualsiasi. Il Dottore, un’intelligenza artificiale con troppa immaginazione, lo
+      trasformerà in tragedia, misurerà la vostra salute con il suo strumento e dipingerà il ritratto del vostro male
+      immaginario.
+    </p>
+    <div class="actions">
+      <a class="btn" routerLink="/consulto">Inizia il consulto</a>
+      <p>Nessuna registrazione. Le risposte possono essere improvvisate o scritte in anticipo.</p>
     </div>
-    <h1 class="hero-title">AiPocondriaco</h1>
-    <p class="hero-tagline">Your AI-powered personal health companion.<br/>Chat about your symptoms, track your wellness, and get your personalised health avatar.</p>
+    <p class="print">
+      <strong>Non contiene medicina, contiene teatro.</strong> Il Dottore non visita, non diagnostica e non guarisce.
+      Per un malanno vero rivolgetevi al vostro medico.
+    </p>
   </div>
-
-  <div class="features">
-    <div class="feature-card">
-      <span class="feature-icon">💬</span>
-      <h3>AI Health Chat</h3>
-      <p>Have a natural conversation about your health concerns with a Gemini powered assistant.</p>
-    </div>
-    <div class="feature-card">
-      <span class="feature-icon">❤️</span>
-      <h3>Health Score</h3>
-      <p>Watch your personal health score update in real time as you share more about yourself.</p>
-    </div>
-    <div class="feature-card">
-      <span class="feature-icon">🎨</span>
-      <h3>Personal Avatar</h3>
-      <p>Get a unique AI-generated avatar that evolves with the profile you build through conversation.</p>
-    </div>
-  </div>
-
-  <button class="cta-button" (click)="navigateToLogin()">
-    Get Started
-    <mat-icon>arrow_forward</mat-icon>
-  </button>
-
-  <p class="disclaimer">
-    <mat-icon class="disclaimer-icon">warning</mat-icon>
-    AiPocondriaco is a demo application and is not a substitute for professional medical advice, diagnosis, or treatment.
-  </p>
-
-</div>
+</main>

@@ -1,61 +1,183 @@
+@font-face {
+  font-family: 'Alfa Slab One';
+  src: url('/assets/fonts/alfa-slab-one-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Libre Caslon Text';
+  src: url('/assets/fonts/libre-caslon-text-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Libre Caslon Text';
+  src: url('/assets/fonts/libre-caslon-text-latin-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Libre Caslon Text';
+  src: url('/assets/fonts/libre-caslon-text-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
 
-// Custom Theming for Angular Material
-// For more information: https://material.angular.io/guide/theming
-@use '@angular/material' as mat;
-// Plus imports for other components in your app.
+:root {
+  --prussia: #14325c;
+  --prussia-scuro: #0e2747;
+  --senape: #e2a72e;
+  --vermiglio: #d6452b;
+  /* Darker vermilion: ivory text on --vermiglio is only 3.7:1, on this it passes AA. */
+  --vermiglio-fondo: #c23a22;
+  --vermiglio-hover: #a8301a;
+  --avorio: #f6ebd0;
+  --inchiostro: #1e1a17;
+  --azzurro: #8fb3d9;
+  --font-manifesto: 'Alfa Slab One', Rockwell, serif;
+  --font-testo: 'Libre Caslon Text', Georgia, serif;
+}
 
-// Include the common styles for Angular Material. We include this here so that you only
-// have to load a single css file for Angular Material in your app.
-// Be sure that you only ever include this mixin once!
-@include mat.core();
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-// Define the palettes for your theme using the Material Design palettes available in palette.scss
-// (imported above). For each palette, you can optionally specify a default, lighter, and darker
-// hue. Available color palettes: https://material.io/design/color/
-$frontend-primary: mat.define-palette(mat.$indigo-palette);
-$frontend-accent: mat.define-palette(mat.$pink-palette, A200, A100, A400);
-
-// The warn palette is optional (defaults to red).
-$frontend-warn: mat.define-palette(mat.$red-palette);
-
-// Create the theme object. A theme consists of configurations for individual
-// theming systems such as "color" or "typography".
-$frontend-theme: mat.define-light-theme((
-  color: (
-    primary: $frontend-primary,
-    accent: $frontend-accent,
-    warn: $frontend-warn,
-  ),
-  typography: mat.define-typography-config(),
-  density: 0
-));
-
-// Include theme styles for core and each component used in your app.
-// Alternatively, you can import and @include the theme mixins for each component
-// that you are using.
-@include mat.all-component-themes($frontend-theme);
-
-/* You can add global styles to this file, and also import other style files */
-html, body {
-  height: 100%;
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+dl,
+dd {
   margin: 0;
 }
 
 body {
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
-  background: linear-gradient(155deg, #0ea5e9 0%, #8b5cf6 38%, #ec4899 68%, #f97316 100%);
-  overflow: hidden;
+  min-height: 100dvh;
+  background: var(--prussia);
+  color: var(--avorio);
+  font: 400 17px/1.6 var(--font-testo);
+}
 
-  @media (max-width: 768px) {
-    height: 100dvh;
-    align-items: stretch;
-    background: linear-gradient(155deg, #0ea5e9 0%, #8b5cf6 60%, #ec4899 100%);
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-manifesto);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--senape);
+  outline-offset: 4px;
+}
+
+.btn {
+  display: inline-block;
+  padding: 15px 26px;
+  border: 3px solid var(--avorio);
+  outline: 3px solid var(--vermiglio-fondo);
+  background: var(--vermiglio-fondo);
+  color: var(--avorio);
+  font: 400 20px/1 var(--font-manifesto);
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+
+  /* On touch screens the hover state would stay on after the tap. */
+  @media (hover: hover) {
+    &:hover {
+      outline-color: var(--vermiglio-hover);
+      background: var(--vermiglio-hover);
+    }
+  }
+
+  &:focus-visible {
+    outline-color: var(--senape);
+    outline-offset: 4px;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 }
 
-h2 { font-size: 1.4rem; }
-h3 { font-size: 1.2rem; }
+.btn--quiet {
+  outline-color: transparent;
+  background: transparent;
+
+  @media (hover: hover) {
+    &:hover {
+      outline-color: transparent;
+      background: var(--avorio);
+      color: var(--prussia);
+    }
+  }
+}
+
+.poster {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(38%, 480px);
+  gap: 36px 72px;
+  align-content: center;
+  max-width: 1440px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 40px clamp(32px, 5.55vw, 80px);
+
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    align-content: start;
+    padding: 26px 18px 40px;
+  }
+}
+
+/* The display sizes are in cqi so that each line fills the measure at any width. */
+.poster__head {
+  grid-column: 1 / -1;
+  container-type: inline-size;
+}
+
+.poster__promise {
+  margin-top: 0.2em;
+  color: var(--senape);
+  font: 400 4.32cqi/1.15 var(--font-manifesto);
+  letter-spacing: 0.01em;
+}
+
+/* The outer rule of the frame is an outline: the margin lines it up with the text. */
+.poster__dial {
+  margin: 7px;
+  padding: 26px 32px 18px;
+
+  @media (max-width: 860px) {
+    justify-self: center;
+    width: calc(100% - 14px);
+    max-width: 520px;
+    padding: 18px 16px 14px;
+  }
+}
+
+.frame {
+  background: var(--prussia-scuro);
+  border: 3px solid var(--avorio);
+  outline: 1px solid var(--avorio);
+  outline-offset: 6px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
