@@ -4,6 +4,7 @@ const {
   GEMINI_MODEL_IMAGE,
   SERIOUS_MARKER,
   SERIOUS_REPLY,
+  SERIOUS_FOLLOW_UP,
   SYSTEM_INSTRUCTION,
   HEALTH_SCORE_PROMPT,
   PATIENT_RECORD_PROMPT,
@@ -22,17 +23,18 @@ class SeriousCaseError extends Error {}
 /** `genAI` is the Gemini client, or null to run the scripted demo. */
 function createPromptsRouter(genAI, { chunkDelay = 18 } = {}) {
   const router = express.Router();
-  // sessionId -> { exchanges: [{ message, reply, serious }], record, score }
+  // sessionId -> { exchanges: [{ message, reply }], suspended, record, score }.
+  // A serious reply suspends the comedy until reset; serious exchanges are never recorded.
   const sessions = new Map();
 
   function getSession(req) {
     const id = req.headers["x-session-id"] || "default";
-    if (!sessions.has(id)) sessions.set(id, { exchanges: [], record: null, score: null });
+    if (!sessions.has(id)) sessions.set(id, { exchanges: [], suspended: false, record: null, score: null });
     return sessions.get(id);
   }
 
   async function* demoReply(session) {
-    const text = atStep(DEMO_REPLIES, comicExchanges(session).length);
+    const text = atStep(DEMO_REPLIES, session.exchanges.length);
     for (const chunk of text.match(/.{1,4}/gs)) {
       yield chunk;
       await new Promise((resolve) => setTimeout(resolve, chunkDelay));
@@ -61,11 +63,11 @@ function createPromptsRouter(genAI, { chunkDelay = 18 } = {}) {
     if (!released) yield head;
   }
 
-  /** Asks the text model for JSON about the comic part of the consultation. */
+  /** Asks the text model for JSON about the consultation so far. */
   async function askAboutConsultation(session, prompt) {
     const model = genAI.getGenerativeModel({ model: GEMINI_MODEL_TEXT });
     const { response } = await model.generateContent({
-      contents: [...toGeminiHistory(comicExchanges(session)), { role: "user", parts: [{ text: prompt }] }],
+      contents: [...toGeminiHistory(session.exchanges), { role: "user", parts: [{ text: prompt }] }],
     });
     return parseJsonReply(response.text());
   }
@@ -83,36 +85,34 @@ function createPromptsRouter(genAI, { chunkDelay = 18 } = {}) {
     res.flushHeaders();
 
     const send = (event) => res.write(`data: ${JSON.stringify(event)}\n\n`);
-    let reply = "";
-    let serious = isSerious(message);
-
-    try {
-      if (!serious) {
-        for await (const delta of genAI ? geminiReply(session, message) : demoReply(session)) {
-          if (res.destroyed) return;
-          if (!delta) continue;
-          reply += delta;
-          send({ delta });
-        }
-        if (!reply) throw new Error("Empty reply from the model");
-      }
-    } catch (error) {
-      if (!(error instanceof SeriousCaseError)) {
-        console.error(error);
-        send({ error: "Stream failed." });
-        return res.end();
-      }
-      serious = true;
-    }
-
-    if (serious) {
-      reply = SERIOUS_REPLY;
+    const sendSerious = (text) => {
+      session.suspended = true;
       send({ serious: true });
-      send({ delta: reply });
+      send({ delta: text });
+      res.end("data: [DONE]\n\n");
+    };
+
+    if (isSerious(message)) return sendSerious(SERIOUS_REPLY);
+    if (session.suspended) return sendSerious(SERIOUS_FOLLOW_UP);
+
+    let reply = "";
+    try {
+      for await (const delta of genAI ? geminiReply(session, message) : demoReply(session)) {
+        if (res.destroyed) return;
+        if (!delta) continue;
+        reply += delta;
+        send({ delta });
+      }
+      if (!reply) throw new Error("Empty reply from the model");
+    } catch (error) {
+      if (error instanceof SeriousCaseError) return sendSerious(SERIOUS_REPLY);
+      console.error(error);
+      send({ error: "Stream failed." });
+      return res.end();
     }
-    session.exchanges.push({ message, reply, serious });
-    res.write("data: [DONE]\n\n");
-    res.end();
+
+    session.exchanges.push({ message, reply });
+    res.end("data: [DONE]\n\n");
   });
 
   router.delete("/conversation", (req, res) => {
@@ -123,7 +123,7 @@ function createPromptsRouter(genAI, { chunkDelay = 18 } = {}) {
   router.get("/healthScore", async (req, res) => {
     const session = getSession(req);
     if (!genAI) {
-      const lastStep = Math.max(0, comicExchanges(session).length - 1);
+      const lastStep = Math.max(0, session.exchanges.length - 1);
       return res.json({ success: true, data: { healthScore: atStep(DEMO_HEALTH_SCORES, lastStep) } });
     }
 
@@ -176,11 +176,6 @@ function createPromptsRouter(genAI, { chunkDelay = 18 } = {}) {
   });
 
   return router;
-}
-
-// Serious exchanges stay in the chat history but never feed score, record or portrait.
-function comicExchanges(session) {
-  return session.exchanges.filter(({ serious }) => !serious);
 }
 
 function atStep(items, step) {

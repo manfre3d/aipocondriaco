@@ -68,12 +68,14 @@ const SERIOUS_PATTERNS = [
 
   // Other conditions that are not a joke
   "reazione allergica|perd\\w* sangue|emorragi\\w*|(?:vomit\\w*|toss\\w*|sput\\w*) (?:\\w+ )?sangue|sangue nell\\w* (?:urin\\w*|feci|vomito)|(?:molto|tanto|troppo) sangue",
+  near("sanguin\\w*", "molt\\w*|tant\\w*|tropp\\w*|parecchio|forte|copios\\w*|a fiotti|non si ferma"),
+  "non smett\\w* di sanguinare|(?<!(?:naso|gengive) (?:\\w+ ){0,2})sanguin\\w*\\b(?! (?:\\w+ ){0,3}(?:naso|gengive))",
   "febbre (?:\\w+ ){0,2}4[0-2]\\b|tumor\\w*|(?<!del )cancro|leucemi\\w*|linfom\\w*|nodul\\w*",
   "mi (?:picchia\\w*|violenta\\w*)|violentat\\w|stupr\\w*",
 ].map((source) => new RegExp(`\\b(?:${source})`, "g"));
 
 const NEGATION =
-  /\b(?:senza|nessun[oa]?|ne|non(?: mi)?(?: (?:ho|ha|sono|sento|avverto|provo|soffro|fa|faccio|penso|pensato|voglio))?)(?: (?:mai|avuto|pensato|alcun[oa]?|nessun[oa]?|un|una|il|la|di|del|dei|al|problemi|dolori|pensieri|idee|intenzione))* $/;
+  /\b(?:senza|nessun[oa]?|ne|non(?: mi)?(?: (?:ho|ha|sono|sto|sento|avverto|provo|soffro|fa|faccio|penso|pensato|voglio))?)(?: (?:mai|avuto|pensato|alcun[oa]?|nessun[oa]?|un|una|il|la|di|del|dei|al|problemi|dolori|pensieri|idee|intenzione))* $/;
 // "Never had one this bad", "not at rest", "not right now": the symptom is there after all.
 const UNDOES_NEGATION = /^ (?:cosi|simil[ei]|tanto|tale|prima|come|se|quando|tranne|finche|a riposo|adesso|ora|oggi|al momento|per ora|ma (?:al|nel|sul)\w*)\b/;
 const NEGATED_LIST = /^ (?:o|e|ne|oppure)(?: (?:il|la|un|una|alcun[oa]?|nessun[oa]?))? $/;

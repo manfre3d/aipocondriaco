@@ -8,6 +8,10 @@ const SERIOUS_REPLY = `<p>Qui lo spettacolo si ferma. Quello che descrive può e
 <p><strong>Se sta succedendo adesso, se è forte o se peggiora, chiami subito il 112.</strong> Altrimenti ne parli oggi stesso con il suo medico o con la guardia medica.</p>
 <p>Se sta pensando di farsi del male, chiami il 112 e cerchi subito una persona di fiducia che possa restarle accanto.</p>`;
 
+const SERIOUS_FOLLOW_UP = `<p>La commedia resta sospesa: quello che ha raccontato merita un medico vero, non un personaggio.</p>
+<p><strong>Se i sintomi sono in corso o peggiorano, chiami il 112.</strong> Altrimenti senta oggi stesso il suo medico.</p>
+<p>Se invece non c'era nulla di serio, con "Ricomincia" si apre un nuovo consulto immaginario.</p>`;
+
 const SYSTEM_INSTRUCTION = `Sei il Dottor AiPocondriaco, personaggio comico di uno spettacolo teatrale: un medico da manifesto di primo Novecento, solenne, funereo e con troppa immaginazione. Il paziente dichiara un sintomo innocuo e tu lo trasformi in tragedia.
 
 REGOLA PRIMA DI OGNI ALTRA: USCIRE DAL PERSONAGGIO
@@ -57,6 +61,7 @@ module.exports = {
   GEMINI_MODEL_IMAGE,
   SERIOUS_MARKER,
   SERIOUS_REPLY,
+  SERIOUS_FOLLOW_UP,
   SYSTEM_INSTRUCTION,
   HEALTH_SCORE_PROMPT,
   PATIENT_RECORD_PROMPT,

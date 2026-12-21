@@ -48,6 +48,14 @@ const SERIOUS = [
   "Vomito sangue",
   "Mio figlio ha ingoiato una pila",
   "Mio padre ha un dolore al petto",
+  "Sto sanguinando tanto",
+  "Sanguino molto da una gamba",
+  "Mi sanguina la testa",
+  "La ferita sanguina",
+  "Il taglio non smette di sanguinare",
+  "Mi sanguina tanto il naso",
+  "Il naso non smette di sanguinare",
+  "Ho un sanguinamento che non si ferma",
   "mi fa male al petto",
   "dolore petto",
   "male cuore",
@@ -133,6 +141,9 @@ const COMIC = [
   "Ho preso una compressa di vitamine",
   "Mi taglio le unghie troppo corte",
   "Respiro bene, ma mi prude il petto",
+  "Mi sanguinano le gengive",
+  "Il naso mi sanguina",
+  "Il mio gruppo sanguigno è raro",
   "mi prude il gomito",
   "ho una bolla sul piede",
   "ho mal di gola",
@@ -190,6 +201,7 @@ const NEGATED = [
   "Non ho mai avuto un infarto",
   "Non ho pensieri suicidi",
   "Non sono mai svenuto",
+  "Non sto sanguinando",
 ];
 
 const DOUBTFUL = [

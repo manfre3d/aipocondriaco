@@ -118,7 +118,25 @@ test("demo: a serious symptom does not advance the sequence", async (t) => {
   assertSeriousReply(await api.send("Ho un dolore al petto"));
   assert.equal(await api.score(), 64);
   await api.send("Mi prude il gomito");
-  assert.equal(await api.score(), 41);
+  assert.equal(await api.score(), 64);
+});
+
+test("demo: after a serious reply the comedy stops until reset", async (t) => {
+  const api = await startApi(t);
+  const first = await api.send("Ho un dolore al petto");
+  for (const message of ["È iniziato due ore fa", "Mi prude il gomito"]) {
+    const followUp = await api.send(message);
+    assertSeriousReply(followUp);
+    assert.equal(followUp.length, 3);
+    assert.match(textOf(followUp), /Ricomincia/);
+    assert.notEqual(textOf(followUp), textOf(first));
+  }
+  assert.deepEqual(await api.send("Voglio morire"), first, "a new serious symptom gets the full reply");
+
+  assert.ok(!(await api.send("Mi prude il gomito", "b")).some((event) => event.serious));
+  await api.reset();
+  assert.ok(!(await api.send("Mi prude il gomito")).some((event) => event.serious));
+  assert.equal(await api.score(), 64);
 });
 
 test("demo: an interrupted reply does not advance the sequence", async (t) => {
@@ -168,10 +186,14 @@ test("gemini: a recognised serious symptom never reaches the model", async (t) =
 });
 
 test("gemini: a case flagged by the model gets the fixed reply", async (t) => {
-  const api = await startApi(t, fakeGemini([["<p>[SE", "RIO]</p>", "<p>Che ridere!</p>"]]));
+  const gemini = fakeGemini([["<p>[SE", "RIO]</p>", "<p>Che ridere!</p>"]]);
+  const api = await startApi(t, gemini);
   const events = await api.send("Mia nonna dice cose strane da stamattina");
   assertSeriousReply(events);
   assert.doesNotMatch(textOf(events), /SERIO|ridere/);
+
+  assertSeriousReply(await api.send("Mi prude il naso"));
+  assert.equal(gemini.requests.length, 1, "the model is not called again");
 });
 
 test("gemini: an ordinary reply arrives whole, even when shorter than the marker", async (t) => {
@@ -196,17 +218,16 @@ test("gemini: a failed message is not kept in the history", async (t) => {
   assert.deepEqual(gemini.requests.at(-1), { history: [], message: "terzo" });
 });
 
-test("gemini: serious exchanges stay in the chat but out of score, record and portrait", async (t) => {
-  const gemini = fakeGemini([["Uno"], ["Due"], '{"healthScore": 30}']);
+test("gemini: serious exchanges stay out of score, record and portrait", async (t) => {
+  const gemini = fakeGemini([["Uno"], '{"healthScore": 30}']);
   const api = await startApi(t, gemini);
   await api.send("Mi prude il naso");
   await api.send("Ho un dolore al petto");
   await api.send("Mi prude il gomito");
-  assert.match(JSON.stringify(gemini.requests[1].history), /dolore al petto/);
   await api.score();
-  const measured = JSON.stringify(gemini.requests[2].contents);
+  const measured = JSON.stringify(gemini.requests[1].contents);
   assert.match(measured, /Mi prude il naso/);
-  assert.doesNotMatch(measured, /dolore al petto/);
+  assert.doesNotMatch(measured, /dolore al petto|Mi prude il gomito/);
 });
 
 test("gemini: the score is a whole number between 0 and 100", async (t) => {
