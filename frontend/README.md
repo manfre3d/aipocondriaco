@@ -1,33 +1,42 @@
-# AiPocondriaco — Frontend
+# AiPocondriaco: frontend
 
-Angular 17 app (standalone components, `application` builder) generated with Angular CLI 17.3.1.
-For the full picture — architecture, API and deployment — see the [root README](../README.md).
+Angular 17 app with standalone components and signals. For features, API and deployment see the [root README](../README.md).
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `npm start` / `ng serve` | Dev server on `http://localhost:4200` |
-| `ng build` | Production build into `dist/frontend/browser` |
+| `npm start` | Dev server on `http://localhost:4200` |
+| `npm run build` | Production build into `dist/frontend/browser` |
 | `npm run watch` | Development build in watch mode |
-| `npm test` | Unit tests via Karma + Jasmine |
+| `npm test` | Unit tests with Karma and Jasmine |
 
 ## Backend
 
-The app expects the Express API in `../server` to be running on `http://localhost:3000`.
-There is no dev proxy: `WebService.getRadix()` points to `localhost:3000` when the host is `localhost`
-and to the current origin otherwise, so in production the Express server serves this build directly.
+The dev server forwards `/prompts` to the Express API in `../server`, on `http://localhost:3000` unless `API_PORT` says otherwise (`proxy.conf.js`):
+
+```bash
+API_PORT=3100 npm start
+```
+
+In production Express serves this build, so the API is always on the same origin. There is no login: the client creates its own session id.
 
 ## Structure
 
 ```
-src/app/
-├── pages/                       # intro, login, homepage, error-page
-├── services/web.service.ts      # HTTP client + fetch-based SSE streaming
-├── data.service.ts              # Italian → English profile key mapping
-├── guards/auth.guard.ts         # protects /homepage
-├── interceptors/                # session.interceptor.ts adds X-Session-ID
-├── image-modal/                 # full-size avatar dialog
-├── user-info-modal/             # extracted profile dialog
-└── loading-spinner/
+src/
+├── app/
+│   ├── core/
+│   │   ├── consultation.store.ts    # state of the consultation, kept in localStorage
+│   │   ├── consultation.api.ts      # HTTP client and streamed replies
+│   │   ├── session.ts               # session id, sent by session.interceptor.ts
+│   │   └── zones.ts                 # Spacciato, Cagionevole, Pallido, Florido
+│   ├── shared/gauge/                # <app-gauge [value]="41" [swing]="true" />
+│   └── pages/
+│       ├── intro/                   # /
+│       ├── consultation/            # /consulto
+│       ├── verdict/                 # /referto
+│       └── error-page/              # any other address
+├── assets/                          # fonts, favicon, demo portrait
+└── styles.scss                      # palette, type, .btn, .frame, .poster
 ```

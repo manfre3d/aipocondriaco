@@ -1,20 +1,22 @@
 # AiPocondriaco
 
-An AI-powered web app that playfully embraces hypochondria — users chat with an AI doctor, get a dramatised health score, and receive an AI-generated portrait of their imaginary ailments.
+A comic web app about hypochondria. You declare a harmless symptom and Doctor AiPocondriaco, a character from an early twentieth-century playbill, turns it into a tragedy, watches your health collapse on his "misuratore di sventura" and has your imaginary illness painted.
+
+It is theatre, not medical advice. The interface and the Doctor speak Italian only.
 
 **Live demo:** https://aipocondriaco.onrender.com
 
-![AiPocondriaco intro screen](docs/screenshot.png)
+![The AiPocondriaco intro, laid out like a vintage poster with a health gauge](docs/screenshot.png)
 
 ---
 
 ## What it does
 
-1. **Intro & auth** — an animated landing page, then login or registration. Credentials are not stored or verified: the backend only validates the input format and returns a random `sessionId` (UUID).
-2. **AI chat** — a streaming conversation (SSE) with a Gemini-backed "doctor" that collects symptoms and personal details. Replies come back as HTML and are injected through `innerHTML`.
-3. **Health score** — after every exchange the model returns a 0–100 score, rendered with an up / down / flat trend indicator.
-4. **AI portrait** — two-step generation: the text model writes an Italian physical description, then the image model renders it. The image is returned as a base64 `data:` URL and refreshed every other exchange.
-5. **Demo mode** — with no `GEMINI_API_KEY` the server serves scripted responses, a fixed profile, a rising score sequence and a DiceBear avatar, so the whole flow can be explored without an API key or a database.
+1. **Intro** (`/`): the poster, with the gauge at rest on "Florido". There is no login and no registration.
+2. **Consultation** (`/consulto`): the dialogue is streamed and laid out like a theatre libretto. After every reply the gauge is updated and the Doctor fills in the patient record.
+3. **Verdict** (`/referto`): the needle swings to the final score, next to a portrait of the invented syndrome.
+4. **Out of character**: if a message may describe a real problem (chest pain, trouble breathing, thoughts of self-harm and so on) the Doctor drops the act and points to a physician or to 112, the emergency number. The score does not change, and the comedy stays suspended until the patient starts over.
+5. **Demo mode**: without a `GEMINI_API_KEY` the replies are scripted, the score goes 64, 41, 17, 3 and the portrait is a local illustration. The browser makes no request to other hosts.
 
 ---
 
@@ -22,43 +24,40 @@ An AI-powered web app that playfully embraces hypochondria — users chat with a
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | Angular 17 (standalone components), Angular Material + CDK 17, Bootstrap 5, SCSS |
-| Build | Angular `application` builder → `frontend/dist/frontend/browser` (browser-only, no SSR) |
-| Backend | Node.js / Express 4 |
-| AI | Google Gemini via `@google/generative-ai` — `gemini-2.0-flash` (text), `gemini-2.0-flash-exp-image-generation` (images) |
-| Database | PostgreSQL (`pg`) — legacy CRUD layer, not used by the chat flow |
+| Frontend | Angular 17 (standalone components, signals), SCSS, no UI library |
+| Fonts | Alfa Slab One and Libre Caslon Text, self-hosted under the OFL |
+| Backend | Node.js, Express 4 |
+| AI | Google Gemini through `@google/generative-ai`; the model ids are in `server/constants.js` |
 | Hosting | Render (Express serves the Angular build) |
 
 ---
 
 ## Architecture notes
 
-- **Session isolation** — the frontend keeps a `sessionId` in `localStorage`; an `HttpInterceptor` (and the raw `fetch` used for streaming) sends it as the `X-Session-ID` header. The backend holds one conversation per session in an in-memory `Map`, so history is lost on restart.
-- **Streaming** — `POST /prompts/stream` writes SSE frames (`data: {"delta":"…"}`, terminated by `data: [DONE]`); the client reads the `ReadableStream` and re-enters change detection with `NgZone.run()`.
-- **Route guard** — `authGuard` redirects to `/` when no `sessionId` is present.
-- **Client persistence** — chat history is mirrored in `localStorage` under `aip_messages_<sessionId>`.
-- **Language split** — the UI is in English, while the system prompt and the extracted profile are in Italian; `data.service.ts` maps the Italian keys to English labels.
-- **Responsive** — the sidebar collapses below the 768px breakpoint.
+- **State**: `ConsultationStore` holds messages, scores, patient record and portrait as signals and mirrors them in `localStorage`, so every page survives a reload. Pages never call the API directly.
+- **Session**: the client creates a random id on first use and sends it as `X-Session-ID`. The server keeps one conversation per id in memory.
+- **Streaming**: `POST /prompts/stream` answers with server-sent events, read with `fetch` because `HttpClient` cannot expose a body while it streams.
+- **Serious symptoms**: two nets. `server/serious.js` matches known patterns before the model is called; for the rest, the system prompt asks the model to answer with a marker only, which the server replaces with a fixed reply. The client also tells the server when the comedy is suspended, so a restart does not resume it.
+- **Untrusted text**: the Doctor's replies are HTML sanitised by Angular through `[innerHTML]`; the patient's text is always interpolated.
+- **Accessibility**: usable by keyboard, with visible focus; `prefers-reduced-motion` stops the needle and shows each reply at once.
 
 ---
 
 ## API
 
-Every `/prompts` endpoint is scoped by the `X-Session-ID` header (falls back to `default` when absent).
+Every endpoint is scoped by the `X-Session-ID` header.
 
 | Method | Endpoint | Purpose |
 |--------|----------|---------|
-| `POST` | `/auth/login` | Accepts any email + password, returns `{ sessionId }` |
-| `POST` | `/auth/register` | Validates name, email format, password (min 6 chars) and confirmation, returns `{ sessionId }` |
-| `POST` | `/prompts/stream` | Streaming chat reply (SSE) |
-| `POST` | `/prompts/conversation` | Non-streaming chat reply |
-| `GET` | `/prompts/conversation` | Current conversation history |
-| `DELETE` | `/prompts/conversation` | Reset the session |
-| `GET` | `/prompts/healthScore` | `{ healthScore }`, 0–100 |
-| `GET` | `/prompts/userInfo` | Extracted key-value health profile |
-| `GET` | `/prompts/generateImage` | `{ image_url, description }` |
+| `POST` | `/prompts/stream` | Body `{ messagePrompt, suspended? }`, streamed reply |
+| `GET` | `/prompts/healthScore` | `{ healthScore }`, 0 to 100 |
+| `GET` | `/prompts/userInfo` | Patient record, flat object with Italian labels |
+| `GET` | `/prompts/generateImage` | `{ image_url, title, description }` |
+| `DELETE` | `/prompts/conversation` | Forgets the session |
 
-`/utenti`, `/patologie` and `/attivitaFisiche` are also mounted but belong to the earlier database-backed version and are never called by the frontend.
+The `GET` endpoints wrap their result in `{ success, data }`. The stream sends `data:` frames: an optional `{"serious":true}` first, then `{"delta":"..."}`, closed by `[DONE]`, or `{"error":"..."}` on failure.
+
+`/utenti`, `/patologie` and `/attivitaFisiche` belong to an earlier database-backed version and are not used by the app.
 
 ---
 
@@ -66,23 +65,21 @@ Every `/prompts` endpoint is scoped by the `X-Session-ID` header (falls back to 
 
 ```
 AiPocondriaco/
-├── docs/                                  # screenshot used in this README
-├── frontend/                              # Angular app
-│   └── src/app/
-│       ├── pages/                         # intro, login, homepage, error-page
-│       ├── services/web.service.ts        # HTTP client + fetch-based streaming
-│       ├── data.service.ts                # Italian → English profile key mapping
-│       ├── guards/auth.guard.ts           # protects /homepage
-│       ├── interceptors/session.interceptor.ts   # adds X-Session-ID
-│       ├── image-modal/                   # full-size avatar dialog
-│       ├── user-info-modal/               # extracted profile dialog
-│       └── loading-spinner/
-└── server/                                # Express API
-    ├── routes/                            # prompts, auth + legacy CRUD routes
-    ├── mock/demo.js                       # scripted demo-mode responses
-    ├── database/                          # pg config, models, services (legacy)
-    ├── constants.js                       # model ids + prompt templates
-    ├── utils.js                           # response cleaning / JSON sanitising
+├── docs/                      # screenshot used in this README
+├── frontend/src/
+│   ├── app/
+│   │   ├── core/              # store, API client, session, score zones
+│   │   ├── shared/gauge/      # the SVG gauge
+│   │   └── pages/             # intro, consultation, verdict, error-page
+│   ├── assets/                # fonts, favicon, demo portrait
+│   └── styles.scss            # palette, type and shared styles
+└── server/
+    ├── routes/prompts.js      # the API (the other routes are legacy)
+    ├── serious.js             # detection of serious symptoms
+    ├── constants.js           # model ids, prompts, fixed serious replies
+    ├── mock/demo.js           # scripted consultation
+    ├── test/
+    ├── database/              # PostgreSQL layer (legacy, unused)
     └── server.js
 ```
 
@@ -90,61 +87,54 @@ AiPocondriaco/
 
 ## Running locally
 
-### Prerequisites
-
-- Node.js 18+
-- A Google Gemini API key (optional — omit it to run in demo mode)
-- PostgreSQL is **not** required: the chat flow never touches the database
-
-### Backend
+Node.js 20 or later. No database is needed.
 
 ```bash
+# API, on http://localhost:3000
 cd server
 npm install
-# optional: create a .env file with GEMINI_API_KEY=... (and PORT=... if 3000 is taken)
-npm run devStart        # nodemon on http://localhost:3000
-```
+npm run devStart
 
-### Frontend
-
-```bash
+# App, on http://localhost:4200
 cd frontend
 npm install
-ng serve                # http://localhost:4200
+npm start
 ```
 
-There is no dev proxy: `WebService.getRadix()` targets `http://localhost:3000/` when the host is `localhost` and the current origin otherwise. Express enables CORS, so the two dev servers talk to each other directly.
-
-### Production-like run
+The Angular dev server forwards `/prompts` to the API (`frontend/proxy.conf.js`). If the API is on another port, pass it with `API_PORT`:
 
 ```bash
-cd frontend && ng build
-cd ../server && node server.js
+cd server && PORT=3100 npm run devStart
+cd frontend && API_PORT=3100 npm start
 ```
 
-`server.js` serves `frontend/dist/frontend/browser` as static files and falls back to `index.html` for client-side routing — that is how the Render deployment works.
+To run it as in production, with Express serving the build:
 
----
+```bash
+cd frontend && npm run build
+cd ../server && node server.js      # http://localhost:3000
+```
 
-## Environment variables
+### Environment variables
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `GEMINI_API_KEY` | No | Gemini API key; omit to run in demo mode |
-| `PORT` | No | Server port (default `3000`) |
+Read from the environment or from `server/.env`.
 
-No database URL is read from the environment: `server/database/config/db.js` holds hardcoded local credentials and swallows connection errors, so the app boots fine without PostgreSQL.
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `GEMINI_API_KEY` | none | Without it the server runs in demo mode |
+| `PORT` | `3000` | Server port |
 
----
+### Tests
 
-## Demo mode
-
-When `GEMINI_API_KEY` is missing, `server.js` logs a warning, reports `demo` mode on startup and exports `null` in place of the Gemini client. Every AI route then falls back to `server/mock/demo.js`: four scripted HTML replies streamed chunk by chunk, a fixed user profile, a rising score sequence (65 → 78) that exercises the trend indicator, and a DiceBear avatar URL.
+```bash
+cd server && npm test
+cd frontend && npm test -- --watch=false --browsers=ChromeHeadless
+```
 
 ---
 
 ## Known limitations
 
-- Authentication is cosmetic — no password check, no user persistence, any credentials work.
-- Conversations live in server memory and are lost on restart.
-- The PostgreSQL layer under `server/database/` is unused legacy code from the original project.
+- Conversations live in server memory. After a restart the browser still shows the consultation, but the Doctor has forgotten it and the demo sequence starts again from 64.
+- Detection of serious symptoms is a safety net for a comedy, not a triage tool: it can miss cases.
+- The PostgreSQL layer under `server/database/` is unused code from the original project.
