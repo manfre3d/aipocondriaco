@@ -1,1 +1,89 @@
-<main><h1>Consulto</h1><a class="btn" routerLink="/referto">Ascolta il verdetto</a></main>
+<header class="bar">
+  <h1 class="bar__name">AiPocondriaco</h1>
+  <p class="bar__sub">Gabinetto del Dottore, consulto in corso</p>
+  <button class="btn btn--quiet bar__reset" type="button" [disabled]="!canReset()" (click)="restart()">Ricomincia</button>
+</header>
+
+<main class="room">
+  <section #libretto class="libretto" aria-label="Dialogo con il Dottore" tabindex="0" (scroll)="trackReader()">
+    @for (message of store.messages(); track $index) {
+      @if (message.role === 'patient') {
+        <div class="line line--patient">
+          <p class="line__who">Il paziente</p>
+          <p class="line__text">{{ message.text }}</p>
+        </div>
+      } @else {
+        <div class="line line--doctor" [class.line--serious]="message.serious">
+          <p class="line__who">Il Dottore</p>
+          @if (message.serious) {
+            <p class="line__aside">Fuori dalla commedia</p>
+          }
+          @if (message.text) {
+            <div class="reply" [class.reply--streaming]="$last && store.streaming()" [innerHTML]="message.text"></div>
+          } @else if ($last && store.streaming()) {
+            <p class="waiting">Impallidisce e cerca le parole<span class="cursor"></span></p>
+          }
+        </div>
+      }
+    }
+  </section>
+
+  <aside class="side">
+    <div class="dial frame">
+      <app-gauge [value]="store.score() ?? 100" [attr.aria-hidden]="store.score() === null ? true : null" />
+      <div class="dial__readout" aria-live="polite" aria-atomic="true">
+        @if (store.score() !== null) {
+          <p class="dial__score">{{ store.score() }}/100</p>
+        }
+        <p class="dial__caption">{{ gaugeCaption() }}</p>
+      </div>
+    </div>
+    <section class="record">
+      <h2>Scheda del paziente</h2>
+      @if (recordEntries().length) {
+        <dl>
+          @for (entry of recordEntries(); track entry[0]) {
+            <dt>{{ entry[0] }}</dt>
+            <dd>{{ entry[1] }}</dd>
+          }
+        </dl>
+      } @else {
+        <p>Ancora bianca. Il Dottore la compila mentre parlate.</p>
+      }
+    </section>
+  </aside>
+</main>
+
+<form class="ask" (submit)="$event.preventDefault(); send()">
+  @if (store.error(); as error) {
+    <p class="ask__error" role="alert">{{ error }}</p>
+  }
+  <label class="visually-hidden" for="symptom">Dichiarate un sintomo</label>
+  <textarea
+    #field
+    id="symptom"
+    class="ask__field"
+    rows="1"
+    placeholder="Un sintomo"
+    enterkeyhint="send"
+    aria-describedby="disclaimer"
+    [value]="draft()"
+    (input)="draft.set(field.value)"
+    (keydown.enter)="onEnter($event)"
+  ></textarea>
+  <button class="btn ask__send" type="submit" [class.btn--quiet]="verdictDue()" [disabled]="!canSend()">Invia</button>
+  <button
+    class="btn ask__verdict"
+    type="button"
+    routerLink="/referto"
+    [class.btn--quiet]="!verdictDue()"
+    [disabled]="!store.verdictReady()"
+  >
+    Ascolta il verdetto
+  </button>
+  <p id="disclaimer" class="disclaimer">
+    È teatro, non un consiglio medico. Per un malanno vero rivolgetevi al vostro medico.
+  </p>
+</form>
+
+<p class="announcement visually-hidden" aria-live="polite">{{ announcement() }}</p>

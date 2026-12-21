@@ -1,0 +1,371 @@
+:host {
+  --gutter: max(44px, (100% - 1440px) / 2 + 44px);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100dvh;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px var(--gutter);
+  border-bottom: 3px double var(--avorio);
+}
+
+.bar__name {
+  font-size: 30px;
+  line-height: 1;
+}
+
+.bar__sub {
+  color: var(--senape);
+  font: 400 18px/1.2 var(--font-manifesto);
+}
+
+.bar__reset {
+  margin-left: auto;
+  padding: 10px 16px;
+  font-size: 17px;
+}
+
+.room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 394px;
+  gap: 33px;
+  padding: 25px calc(var(--gutter) - 7px) 25px var(--gutter);
+}
+
+.libretto {
+  margin-block: 7px;
+  padding: 34px 48px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--avorio);
+  color: var(--inchiostro);
+
+  &:focus-visible {
+    outline-offset: 2px;
+  }
+}
+
+.line {
+  max-width: 66ch;
+  overflow-wrap: anywhere;
+
+  & + & {
+    margin-top: 22px;
+  }
+}
+
+.line__who {
+  margin-bottom: 4px;
+  color: var(--prussia);
+  font: 400 20px/1.2 var(--font-manifesto);
+}
+
+.line--patient {
+  .line__who {
+    color: var(--vermiglio-fondo);
+    font-style: italic;
+  }
+
+  .line__text {
+    font-style: italic;
+    white-space: pre-wrap;
+  }
+}
+
+.line--serious {
+  padding: 20px 24px 22px;
+  background: var(--prussia-scuro);
+  color: var(--avorio);
+
+  .line__who {
+    color: inherit;
+  }
+}
+
+.line__aside {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--avorio);
+  font-weight: 700;
+}
+
+.waiting {
+  font-style: italic;
+}
+
+@mixin cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 2px;
+  background: var(--vermiglio);
+  vertical-align: -2px;
+}
+
+.cursor {
+  @include cursor;
+}
+
+// The reply is the model's HTML, which never receives Angular's scoping attribute.
+.reply ::ng-deep {
+  > * + * {
+    margin-top: 8px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin-top: 12px;
+    color: var(--prussia);
+    font: 400 18px/1.3 var(--font-manifesto);
+  }
+
+  ul,
+  ol {
+    margin-block: 6px 0;
+    padding-left: 1.2em;
+  }
+
+  a {
+    color: inherit;
+  }
+}
+
+.line--serious .reply ::ng-deep {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: inherit;
+  }
+}
+
+// One selector each: Angular's scoping breaks :is() at the commas.
+.reply--streaming ::ng-deep {
+  > p:last-child::after,
+  > h1:last-child::after,
+  > h2:last-child::after,
+  > h3:last-child::after,
+  > h4:last-child::after,
+  > ul:last-child > li:last-child::after,
+  > ol:last-child > li:last-child::after {
+    content: '';
+    @include cursor;
+  }
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 7px;
+  overflow: auto;
+}
+
+.dial {
+  flex: none;
+  padding: 20px 20px 16px;
+  background: var(--prussia-scuro);
+  text-align: center;
+}
+
+.dial__score {
+  margin-top: 12px;
+  font: 400 60px/1 var(--font-manifesto);
+}
+
+.dial__caption {
+  margin-top: 6px;
+  color: var(--senape);
+  font: 400 20px/1.2 var(--font-manifesto);
+}
+
+.record {
+  font-size: 16px;
+
+  h2 {
+    margin-bottom: 10px;
+    color: var(--senape);
+    font-size: 22px;
+    line-height: 1.1;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 14px;
+    overflow-wrap: anywhere;
+  }
+
+  dt {
+    max-width: 150px;
+    opacity: 0.85;
+  }
+}
+
+.ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px 20px;
+  padding: 18px var(--gutter) 12px;
+  border-top: 3px double var(--avorio);
+  background: var(--prussia);
+}
+
+.ask__error,
+.disclaimer {
+  grid-column: 1 / -1;
+}
+
+.ask__error {
+  padding: 8px 14px;
+  border-left: 8px solid var(--vermiglio);
+  background: var(--avorio);
+  color: var(--inchiostro);
+}
+
+.ask__field {
+  max-height: 132px;
+  padding: 13px 16px;
+  border: 3px solid var(--avorio);
+  border-radius: 0;
+  background: var(--prussia-scuro);
+  color: var(--avorio);
+  font: 400 18px/1.4 var(--font-testo);
+  resize: none;
+  field-sizing: content;
+
+  &::placeholder {
+    color: #c9c2ae;
+    opacity: 1;
+  }
+}
+
+.ask .btn {
+  align-self: end;
+}
+
+.disclaimer {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+// Small screens, and low ones such as a phone on its side: the page scrolls, the form stays at hand.
+@media (max-width: 900px), (max-height: 600px) {
+  :host {
+    --gutter: 14px;
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .bar {
+    gap: 12px;
+    padding-block: 12px;
+  }
+
+  .bar__name {
+    font-size: clamp(19px, 6vw, 24px);
+  }
+
+  .bar__sub,
+  .record {
+    display: none;
+  }
+
+  .bar__reset {
+    padding: 9px 11px;
+    font-size: 15px;
+  }
+
+  .room {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 7px;
+    padding: 7px var(--gutter) 14px;
+  }
+
+  .side {
+    order: -1;
+    padding: 7px 0;
+    overflow: visible;
+  }
+
+  .dial {
+    display: grid;
+    grid-template-columns: minmax(0, 170px) minmax(min-content, 1fr);
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+  }
+
+  .dial__score {
+    margin-top: 0;
+    font-size: 36px;
+  }
+
+  .dial__caption {
+    font-size: 15px;
+  }
+
+  .libretto {
+    padding: 20px 18px;
+    overflow: visible;
+  }
+
+  .ask {
+    position: sticky;
+    bottom: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 13px 14px;
+    padding: 11px calc(var(--gutter) + 3px) 8px;
+  }
+
+  .ask__field {
+    max-height: 96px;
+    padding: 9px 12px;
+    font-size: 16px;
+  }
+
+  .ask .btn {
+    padding: 13px 14px;
+    font-size: 16px;
+  }
+
+  .ask__verdict {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+
+  .disclaimer {
+    font-size: 13px;
+  }
+}
+
+@media (max-height: 600px) and (min-width: 600px) {
+  .ask {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .ask__verdict {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 900px) and (min-height: 601px) {
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--prussia);
+  }
+}
