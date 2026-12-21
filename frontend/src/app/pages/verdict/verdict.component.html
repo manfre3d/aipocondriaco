@@ -3,9 +3,13 @@
     <section class="measure">
       <h1>Il misuratore di sventura, dopo {{ messageCount() }}</h1>
       <app-gauge class="gauge" [value]="store.score()!" [swing]="true" />
-      <p class="score">{{ store.score() }}<small>/100</small></p>
-      <p class="zone" [style.background]="zone().color" [style.color]="zone().labelColor">{{ zone().name }}</p>
-      <p class="history">Salute per messaggio: {{ history() }}. Numeri inventati dal Dottore, con grande convinzione.</p>
+      <div class="readout">
+        <p class="score">{{ store.score() }}<small>/100</small></p>
+        <p class="zone" [style.background]="zone().color" [style.color]="zone().labelColor">{{ zone().name }}</p>
+      </div>
+      <p class="history">
+        Salute per messaggio: {{ history() }}. <span>Numeri inventati dal Dottore, con grande convinzione.</span>
+      </p>
     </section>
 
     <section class="medallion">
@@ -32,9 +36,11 @@
       @if (resetError(); as message) {
         <p class="reset-error" role="alert">{{ message }}</p>
       }
-      <p class="disclaimer">Diagnosi e ritratto sono immaginari: il Dottore è una commedia. Per un malanno vero rivolgetevi al vostro medico.</p>
     </section>
   </main>
+  <footer class="imprint">
+    <strong>Diagnosi e ritratto sono immaginari.</strong> Per un malanno vero rivolgetevi al vostro medico.
+  </footer>
 } @else {
   <main class="empty">
     <h1>Nessun verdetto, per ora</h1>

@@ -7,23 +7,24 @@
 
   <section class="dial poster__dial frame">
     <app-gauge [value]="100" />
-    <h2>Il misuratore di sventura</h2>
-    <p>Prima del consulto segna Florido. <span>Non durerà.</span></p>
+    <div class="dial__caption">
+      <h2>Il misuratore di sventura</h2>
+      <p>Prima del consulto segna Florido. <span>Non durerà.</span></p>
+    </div>
   </section>
 
   <div class="text">
     <p class="claim">
       Dichiarate un sintomo qualsiasi. Il Dottore, un’intelligenza artificiale con troppa immaginazione, lo
-      trasformerà in tragedia, misurerà la vostra salute con il suo strumento e dipingerà il ritratto del vostro male
-      immaginario.
+      trasformerà in tragedia e dipingerà il ritratto del vostro male immaginario.
     </p>
     <div class="actions">
       <a class="btn" routerLink="/consulto">Inizia il consulto</a>
       <p>Nessuna registrazione. Le risposte possono essere improvvisate o scritte in anticipo.</p>
     </div>
-    <p class="print">
-      <strong>Non contiene medicina, contiene teatro.</strong> Il Dottore non visita, non diagnostica e non guarisce.
-      Per un malanno vero rivolgetevi al vostro medico.
-    </p>
   </div>
 </main>
+
+<footer class="imprint">
+  <strong>Non contiene medicina, contiene teatro.</strong> Per un malanno vero rivolgetevi al vostro medico.
+</footer>

@@ -16,15 +16,13 @@ h1 {
 
 .text {
   grid-area: 2 / 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-self: center;
 }
 
 .claim {
   max-width: 50ch;
-  font-size: 19px;
-  line-height: 1.55;
+  font-size: clamp(16px, 2.4dvh, 25px);
+  line-height: 1.5;
   text-wrap: pretty;
 }
 
@@ -32,8 +30,8 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 18px 28px;
-  margin: 28px 0;
+  gap: 12px 28px;
+  margin-top: clamp(14px, 3dvh, 28px);
 
   /* The button's outer band is an outline and takes no space. */
   .btn {
@@ -42,31 +40,13 @@ h1 {
 
   p {
     flex: 1 1 24ch;
-    max-width: 32ch;
+    max-width: 36ch;
     font-size: 15px;
-    line-height: 1.5;
-  }
-}
-
-.print {
-  max-width: 60ch;
-  margin-top: auto;
-  padding: 14px 18px;
-  background: var(--avorio);
-  color: var(--inchiostro);
-  font-size: 15px;
-  line-height: 1.55;
-  text-wrap: pretty;
-
-  strong {
-    font: 400 16px/1.4 var(--font-manifesto);
-    letter-spacing: 0.02em;
+    line-height: 1.45;
   }
 }
 
 .dial {
-  grid-area: 2 / 2;
-  align-self: start;
   text-align: center;
 
   h2 {
@@ -78,7 +58,7 @@ h1 {
   }
 
   p {
-    margin-top: 6px;
+    margin-top: 4px;
     font-size: 15px;
     font-style: italic;
     line-height: 1.4;
@@ -90,8 +70,7 @@ h1 {
 }
 
 @media (max-width: 860px) {
-  .text,
-  .dial {
+  .text {
     grid-area: auto;
   }
 
@@ -103,15 +82,76 @@ h1 {
     }
   }
 
-  .dial h2 {
-    font-size: clamp(16px, 5.2vw, 22px);
+  .actions p {
+    font-size: 14px;
+  }
+}
+
+/* Phones with the browser bars in view: the dial lies down beside its caption. */
+@media (max-width: 599px) and (max-height: 859px) {
+  .dial {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: 10px 12px;
+    text-align: left;
+
+    h2 {
+      margin-top: 0;
+    }
+
+    p {
+      font-size: 14px;
+    }
   }
 
   .claim {
-    font-size: 18px;
+    font-size: clamp(15px, 2.2dvh, 18px);
+    line-height: 1.45;
   }
 
   .actions {
-    margin: 24px 0 28px;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .actions .btn {
+    flex: 1 1 100%;
+    padding-block: 12px;
+  }
+}
+
+@media (max-width: 599px) and (max-height: 600px) {
+  .dial {
+    display: none;
+  }
+}
+
+@media (min-width: 600px) and (max-height: 520px) {
+  .text {
+    grid-area: 2 / 1;
+  }
+
+  .poster__promise {
+    font-size: 4.32cqi;
+
+    span {
+      display: inline;
+    }
+  }
+
+  .claim {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .actions {
+    margin-top: 10px;
+  }
+
+  .actions .btn {
+    padding: 10px 18px;
+    font-size: 18px;
   }
 }
