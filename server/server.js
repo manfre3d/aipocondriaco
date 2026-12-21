@@ -9,20 +9,15 @@ app.use(logger);
 app.use(express.json());
 app.use(cors());
 
-// Export Gemini client when API key is present, null otherwise (demo mode)
-if (!process.env.GEMINI_API_KEY) {
-    console.warn("⚠️  GEMINI_API_KEY not set — running in demo mode with scripted responses.");
-    module.exports = null;
-} else {
-    module.exports = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-}
+// Null without an API key: the prompts route then runs the scripted demo
+const genAI = process.env.GEMINI_API_KEY ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY) : null;
 //-------------------------------------------------------
 //server port 
 //todo add .env Port variable
 const port = process.env.PORT || 3000;
 
 //routes sectiong to differentiate api calls
-const promptsRouter =require("./routes/prompts.js");
+const createPromptsRouter = require("./routes/prompts.js");
 
 const utentiRouter =require("./routes/utenti.js");
 
@@ -30,21 +25,17 @@ const patologieRouter =require("./routes/patologie.js");
 
 const attivitaFisiche =require("./routes/attivitaFisiche.js");
 
-const authRouter = require("./routes/auth.js");
-
 //-------------------------------------------------------
 /*  route use
     necessary to use the operations in the specific routes
 */
-app.use("/prompts", promptsRouter)
+app.use("/prompts", createPromptsRouter(genAI))
 
 app.use("/utenti", utentiRouter)
 
 app.use("/patologie", patologieRouter)
 
 app.use("/attivitaFisiche", attivitaFisiche)
-
-app.use("/auth", authRouter)
 
 // Serve Angular build and fall back to index.html for client-side routing
 const angularDist = path.join(__dirname, '../frontend/dist/frontend/browser');
