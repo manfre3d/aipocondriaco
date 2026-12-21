@@ -1,0 +1,58 @@
+:host,
+svg {
+  display: block;
+  width: 100%;
+}
+
+.rim {
+  fill: none;
+  stroke: var(--avorio);
+  stroke-width: 4;
+}
+
+.band {
+  fill: none;
+  stroke-width: 70;
+}
+
+.band-label {
+  font: 400 22px var(--font-manifesto);
+  text-anchor: middle;
+}
+
+.tick {
+  stroke: var(--avorio);
+  stroke-width: 3;
+}
+
+.needle {
+  fill: var(--avorio);
+  stroke: var(--inchiostro);
+  stroke-width: 3;
+  transform: rotate(var(--rotation));
+  transform-origin: 300px 300px;
+}
+
+.hub {
+  fill: var(--vermiglio);
+  stroke: var(--avorio);
+  stroke-width: 5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .needle--swing {
+    animation: swing 1.3s ease-out;
+  }
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(0deg);
+  }
+  55% {
+    transform: rotate(calc(var(--rotation) * 0.86));
+  }
+  80% {
+    transform: rotate(max(-180deg, var(--rotation) - 6deg));
+  }
+}

@@ -1,18 +1,12 @@
-import { Component } from '@angular/core';
-import { Router } from '@angular/router';
-import { MatIconModule } from '@angular/material/icon';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-intro',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [RouterLink],
   templateUrl: './intro.component.html',
   styleUrl: './intro.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class IntroComponent {
-  constructor(private router: Router) {}
-
-  navigateToLogin(): void {
-    this.router.navigate(['/login']);
-  }
-}
+export class IntroComponent {}

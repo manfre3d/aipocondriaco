@@ -1,23 +1,12 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { ErrorPageComponent } from './error-page.component';
 
 describe('ErrorPageComponent', () => {
-  let component: ErrorPageComponent;
-  let fixture: ComponentFixture<ErrorPageComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [ErrorPageComponent]
-    })
-    .compileComponents();
-    
-    fixture = TestBed.createComponent(ErrorPageComponent);
-    component = fixture.componentInstance;
+  it('renders a heading', () => {
+    TestBed.configureTestingModule({ imports: [ErrorPageComponent], providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(ErrorPageComponent);
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('h1')).not.toBeNull();
   });
 });
