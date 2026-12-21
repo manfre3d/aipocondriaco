@@ -1,250 +1,202 @@
 const express = require("express");
-const router = express.Router();
-const genAI = require("../server.js"); // null when GEMINI_API_KEY is not set (demo mode)
 const {
   GEMINI_MODEL_TEXT,
   GEMINI_MODEL_IMAGE,
-  IMAGE_GENERATION_PROMPT,
-  INITIAL_MESSAGE,
-  HEALTH_SCORE_MESSAGE,
-  USER_DESCRIPTION_MESSAGE,
+  SERIOUS_MARKER,
+  SERIOUS_REPLY,
+  SYSTEM_INSTRUCTION,
+  HEALTH_SCORE_PROMPT,
+  PATIENT_RECORD_PROMPT,
+  PORTRAIT_PROMPT,
+  PORTRAIT_STYLE,
 } = require("../constants.js");
-const { cleanResponseString, parseAndCleanObject } = require("../utils.js");
-const {
-  DEMO_STREAM_RESPONSES,
-  DEMO_USER_INFO,
-  DEMO_HEALTH_SCORES,
-  DEMO_IMAGE_URL,
-  streamText,
-} = require("../mock/demo.js");
+const { DEMO_REPLIES, DEMO_HEALTH_SCORES, DEMO_PATIENT_RECORD, DEMO_PORTRAIT } = require("../mock/demo.js");
+const { isSerious } = require("../serious.js");
+const { parseJsonReply, cleanPatientRecord } = require("../utils.js");
 
-// Per-session state: sessionId → { conversation, userInfo, tmpImageParagraph }
-const sessions = new Map();
+// Text held back before the first delta: enough to spot the marker even behind stray tags or code fences.
+const MARKER_WINDOW = 40;
 
-function getSession(sessionId) {
-  if (!sessions.has(sessionId)) {
-    sessions.set(sessionId, {
-      conversation: [{ role: INITIAL_MESSAGE.role, content: INITIAL_MESSAGE.content }],
-      userInfo: null,
-      tmpImageParagraph: null,
-    });
-  }
-  return sessions.get(sessionId);
-}
+class SeriousCaseError extends Error {}
 
-function getSessionId(req) {
-  return req.headers['x-session-id'] || 'default';
-}
+/** `genAI` is the Gemini client, or null to run the scripted demo. */
+function createPromptsRouter(genAI, { chunkDelay = 18 } = {}) {
+  const router = express.Router();
+  // sessionId -> { exchanges: [{ message, reply, serious }], record, score }
+  const sessions = new Map();
 
-// Build a Gemini-format history from the OpenAI-format session conversation.
-// conversation[0] is the system instruction (handled via systemInstruction), so skip it.
-// skipLast: true when the last message is the one we're about to send (stream/conversation routes).
-function toGeminiHistory(conversation, skipLast = false) {
-  const slice = skipLast ? conversation.slice(1, -1) : conversation.slice(1);
-  return slice.map(msg => ({
-    role: msg.role === 'assistant' ? 'model' : 'user',
-    parts: [{ text: msg.content }],
-  }));
-}
-
-function getTextModel() {
-  return genAI.getGenerativeModel({
-    model: GEMINI_MODEL_TEXT,
-    systemInstruction: INITIAL_MESSAGE.content,
-  });
-}
-
-router.get("/", (req, res) => {
-  res.send("prompts route ok");
-});
-
-// Non-streaming chat
-router.post("/conversation", async (req, res) => {
-  try {
-    const session = getSession(getSessionId(req));
-    const userContent = req.body.messagePrompt + " Always format your response in HTML as it will be inserted into an innerHTML.";
-    session.conversation.push({ role: "user", content: userContent });
-
-    const model = getTextModel();
-    const chat = model.startChat({ history: toGeminiHistory(session.conversation, true) });
-    const result = await chat.sendMessage(userContent);
-    const responseText = result.response.text();
-
-    session.conversation.push({ role: "assistant", content: responseText });
-    return res.status(200).json({ success: true, data: { role: "assistant", content: responseText } });
-  } catch (error) {
-    console.error(error);
-    return res.status(400).json({ success: false, error: "There was an issue on the server." });
-  }
-});
-
-// Streaming chat — sends tokens as Server-Sent Events
-router.post("/stream", async (req, res) => {
-  const session = getSession(getSessionId(req));
-  const userContent = req.body.messagePrompt + " Always format your response in HTML as it will be inserted into an innerHTML.";
-  session.conversation.push({ role: "user", content: userContent });
-
-  res.setHeader("Content-Type", "text/event-stream");
-  res.setHeader("Cache-Control", "no-cache");
-  res.setHeader("Connection", "keep-alive");
-  res.flushHeaders();
-
-  if (!genAI) {
-    const exchangeIndex = Math.max(0, Math.floor((session.conversation.length - 2) / 2));
-    const text = DEMO_STREAM_RESPONSES[Math.min(exchangeIndex, DEMO_STREAM_RESPONSES.length - 1)];
-    await streamText(res, text);
-    session.conversation.push({ role: "assistant", content: text });
-    res.write("data: [DONE]\n\n");
-    res.end();
-    return;
+  function getSession(req) {
+    const id = req.headers["x-session-id"] || "default";
+    if (!sessions.has(id)) sessions.set(id, { exchanges: [], record: null, score: null });
+    return sessions.get(id);
   }
 
-  try {
-    const model = getTextModel();
-    const chat = model.startChat({ history: toGeminiHistory(session.conversation, true) });
-    const result = await chat.sendMessageStream(userContent);
+  async function* demoReply(session) {
+    const text = atStep(DEMO_REPLIES, comicExchanges(session).length);
+    for (const chunk of text.match(/.{1,4}/gs)) {
+      yield chunk;
+      await new Promise((resolve) => setTimeout(resolve, chunkDelay));
+    }
+  }
 
-    let fullContent = "";
-    for await (const chunk of result.stream) {
-      const delta = chunk.text();
-      if (delta) {
-        fullContent += delta;
-        res.write(`data: ${JSON.stringify({ delta })}\n\n`);
+  async function* geminiReply(session, message) {
+    const model = genAI.getGenerativeModel({ model: GEMINI_MODEL_TEXT, systemInstruction: SYSTEM_INSTRUCTION });
+    const chat = model.startChat({ history: toGeminiHistory(session.exchanges) });
+    const { stream } = await chat.sendMessageStream(message);
+
+    let head = "";
+    let released = false;
+    for await (const chunk of stream) {
+      if (released) {
+        yield chunk.text();
+        continue;
+      }
+      head += chunk.text();
+      if (head.includes(SERIOUS_MARKER)) throw new SeriousCaseError();
+      if (head.length >= MARKER_WINDOW) {
+        released = true;
+        yield head;
       }
     }
+    if (!released) yield head;
+  }
 
-    session.conversation.push({ role: "assistant", content: fullContent });
+  /** Asks the text model for JSON about the comic part of the consultation. */
+  async function askAboutConsultation(session, prompt) {
+    const model = genAI.getGenerativeModel({ model: GEMINI_MODEL_TEXT });
+    const { response } = await model.generateContent({
+      contents: [...toGeminiHistory(comicExchanges(session)), { role: "user", parts: [{ text: prompt }] }],
+    });
+    return parseJsonReply(response.text());
+  }
+
+  router.post("/stream", async (req, res) => {
+    const message = req.body.messagePrompt;
+    if (typeof message !== "string" || !message.trim()) {
+      return res.status(400).json({ success: false, error: "messagePrompt must be a non-empty string." });
+    }
+
+    const session = getSession(req);
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders();
+
+    const send = (event) => res.write(`data: ${JSON.stringify(event)}\n\n`);
+    let reply = "";
+    let serious = isSerious(message);
+
+    try {
+      if (!serious) {
+        for await (const delta of genAI ? geminiReply(session, message) : demoReply(session)) {
+          if (res.destroyed) return;
+          if (!delta) continue;
+          reply += delta;
+          send({ delta });
+        }
+        if (!reply) throw new Error("Empty reply from the model");
+      }
+    } catch (error) {
+      if (!(error instanceof SeriousCaseError)) {
+        console.error(error);
+        send({ error: "Stream failed." });
+        return res.end();
+      }
+      serious = true;
+    }
+
+    if (serious) {
+      reply = SERIOUS_REPLY;
+      send({ serious: true });
+      send({ delta: reply });
+    }
+    session.exchanges.push({ message, reply, serious });
     res.write("data: [DONE]\n\n");
     res.end();
-  } catch (error) {
-    console.error(error);
-    res.write(`data: ${JSON.stringify({ error: "Stream failed." })}\n\n`);
-    res.end();
-  }
-});
+  });
 
-router.get("/conversation", (req, res) => {
-  const session = getSession(getSessionId(req));
-  res.status(200).json({ conversation: session.conversation });
-});
+  router.delete("/conversation", (req, res) => {
+    sessions.delete(req.headers["x-session-id"] || "default");
+    res.json({ success: true });
+  });
 
-router.delete("/conversation", (req, res) => {
-  sessions.delete(getSessionId(req));
-  res.status(200).json({ success: true });
-});
+  router.get("/healthScore", async (req, res) => {
+    const session = getSession(req);
+    if (!genAI) {
+      const lastStep = Math.max(0, comicExchanges(session).length - 1);
+      return res.json({ success: true, data: { healthScore: atStep(DEMO_HEALTH_SCORES, lastStep) } });
+    }
 
-router.get("/healthScore", async (req, res) => {
-  const session = getSession(getSessionId(req));
+    try {
+      const previous = session.score === null ? "" : `\nIl punteggio precedente era ${session.score}.`;
+      const score = parseFloat((await askAboutConsultation(session, HEALTH_SCORE_PROMPT + previous)).healthScore);
+      if (Number.isNaN(score)) throw new Error("The model returned no score");
+      session.score = Math.min(100, Math.max(0, Math.round(score)));
+      res.json({ success: true, data: { healthScore: session.score } });
+    } catch (error) {
+      fail(res, error);
+    }
+  });
 
-  if (!genAI) {
-    const exchangeIndex = Math.max(0, Math.floor((session.conversation.length - 2) / 2));
-    const score = DEMO_HEALTH_SCORES[Math.min(exchangeIndex, DEMO_HEALTH_SCORES.length - 1)];
-    return res.status(200).json({ success: true, data: { healthScore: score } });
-  }
+  router.get("/userInfo", async (req, res) => {
+    if (!genAI) return res.json({ success: true, data: DEMO_PATIENT_RECORD });
 
-  try {
-    const model = getTextModel();
-    const contents = [
-      ...toGeminiHistory(session.conversation),
-      { role: "user", parts: [{ text: HEALTH_SCORE_MESSAGE }] },
-    ];
+    const session = getSession(req);
+    try {
+      const previous = session.record ? `\nAggiorna e completa la scheda precedente: ${JSON.stringify(session.record)}` : "";
+      session.record = cleanPatientRecord(await askAboutConsultation(session, PATIENT_RECORD_PROMPT + previous));
+      res.json({ success: true, data: session.record });
+    } catch (error) {
+      fail(res, error);
+    }
+  });
 
-    const result = await model.generateContent({ contents });
-    const healthScore = JSON.parse(cleanResponseString(result.response.text()));
-    return res.status(200).json({ success: true, data: healthScore });
-  } catch (error) {
-    console.error(error);
-    return res.status(400).json({ success: false, error: "There was an issue on the server." });
-  }
-});
+  router.get("/generateImage", async (req, res) => {
+    if (!genAI) return res.json({ success: true, data: DEMO_PORTRAIT });
 
-router.get("/userInfo", async (req, res) => {
-  const session = getSession(getSessionId(req));
+    try {
+      const { title, description } = await askAboutConsultation(getSession(req), PORTRAIT_PROMPT);
+      if (!title || !description) throw new Error("The model returned an incomplete portrait");
 
-  if (!genAI) {
-    session.userInfo = DEMO_USER_INFO;
-    return res.status(200).json({ success: true, data: DEMO_USER_INFO });
-  }
+      const imageModel = genAI.getGenerativeModel({ model: GEMINI_MODEL_IMAGE });
+      const { response } = await imageModel.generateContent({
+        contents: [{ role: "user", parts: [{ text: `${description} ${PORTRAIT_STYLE}` }] }],
+        generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
+      });
+      const image = response.candidates[0].content.parts.find((part) => part.inlineData)?.inlineData;
+      if (!image) throw new Error("No image returned from Gemini");
 
-  try {
-    const model = getTextModel();
-    const userDescPrompt = USER_DESCRIPTION_MESSAGE +
-      (session.userInfo != null
-        ? `Consider the previously generated object and expand it by adding new properties and updating existing ones: ${JSON.stringify(session.userInfo)}.`
-        : "");
+      res.json({
+        success: true,
+        data: { image_url: `data:${image.mimeType};base64,${image.data}`, title, description },
+      });
+    } catch (error) {
+      fail(res, error);
+    }
+  });
 
-    const contents = [
-      ...toGeminiHistory(session.conversation),
-      { role: "user", parts: [{ text: userDescPrompt }] },
-    ];
+  return router;
+}
 
-    const result = await model.generateContent({ contents });
-    const text = cleanResponseString(result.response.text());
-    const cleanedResponseObj = parseAndCleanObject(JSON.parse(text));
+// Serious exchanges stay in the chat history but never feed score, record or portrait.
+function comicExchanges(session) {
+  return session.exchanges.filter(({ serious }) => !serious);
+}
 
-    session.userInfo = cleanedResponseObj;
-    session.conversation.push({ role: "assistant", content: text });
+function atStep(items, step) {
+  return items[Math.min(step, items.length - 1)];
+}
 
-    return res.status(200).json({ success: true, data: session.userInfo });
-  } catch (error) {
-    console.error(error);
-    return res.status(400).json({ success: false, error: "There was an issue on the server." });
-  }
-});
+function toGeminiHistory(exchanges) {
+  return exchanges.flatMap(({ message, reply }) => [
+    { role: "user", parts: [{ text: message }] },
+    { role: "model", parts: [{ text: reply }] },
+  ]);
+}
 
-router.get("/generateImage", async (req, res) => {
-  const session = getSession(getSessionId(req));
+function fail(res, error) {
+  console.error(error);
+  res.status(500).json({ success: false, error: "There was an issue on the server." });
+}
 
-  if (!genAI) {
-    return res.status(200).json({
-      success: true,
-      data: {
-        image_url: DEMO_IMAGE_URL,
-        description: "Demo avatar — connect a Gemini API key to generate a personalised AI avatar.",
-      },
-    });
-  }
-
-  try {
-    // Step 1: generate a textual image description using the chat model
-    const textModel = getTextModel();
-    const descPrompt = IMAGE_GENERATION_PROMPT +
-      (session.tmpImageParagraph != null
-        ? `Use this previously generated description as a style guideline: "${session.tmpImageParagraph}".`
-        : "");
-
-    const descResult = await textModel.generateContent({
-      contents: [
-        ...toGeminiHistory(session.conversation),
-        { role: "user", parts: [{ text: descPrompt }] },
-      ],
-    });
-    const imageDescription = cleanResponseString(descResult.response.text());
-    session.tmpImageParagraph = imageDescription;
-
-    const imagePrompt = imageDescription + " No text, no writing, no speech bubbles, image only.";
-
-    // Step 2: generate the image
-    const imageModel = genAI.getGenerativeModel({ model: GEMINI_MODEL_IMAGE });
-    const imageResult = await imageModel.generateContent({
-      contents: [{ role: "user", parts: [{ text: imagePrompt }] }],
-      generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
-    });
-
-    const parts = imageResult.response.candidates[0].content.parts;
-    const imagePart = parts.find(p => p.inlineData);
-    if (!imagePart) throw new Error("No image returned from Gemini");
-
-    const dataUrl = `data:${imagePart.inlineData.mimeType};base64,${imagePart.inlineData.data}`;
-
-    return res.status(200).json({
-      success: true,
-      data: { image_url: dataUrl, description: imageDescription },
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(400).json({ success: false, error: "There was an issue on the server." });
-  }
-});
-
-module.exports = router;
+module.exports = createPromptsRouter;
