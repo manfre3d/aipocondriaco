@@ -1,0 +1,190 @@
+.verdict {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 56px;
+  align-items: center;
+  max-width: 1440px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 32px 72px;
+}
+
+.measure,
+.medallion {
+  min-width: 0;
+  text-align: center;
+}
+
+.measure h1 {
+  color: var(--senape);
+  font-size: 22px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.gauge {
+  max-width: 600px;
+  margin: 18px auto 0;
+}
+
+.score {
+  margin-top: 14px;
+  font: 400 130px/0.9 var(--font-manifesto);
+
+  small {
+    font-size: 40px;
+  }
+}
+
+.zone {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 10px 28px 12px;
+  font: 400 60px/1.1 var(--font-manifesto);
+  transform: rotate(-3deg);
+}
+
+.history {
+  margin-top: 24px;
+  font-size: 16px;
+  text-wrap: pretty;
+}
+
+.oval {
+  position: relative;
+  display: grid;
+  width: min(100%, 392px);
+  aspect-ratio: 4 / 5;
+  margin: 10px auto 34px;
+  border: 6px solid var(--senape);
+  border-radius: 50%;
+  outline: 2px solid var(--avorio);
+  outline-offset: 8px;
+  background: var(--avorio);
+  color: var(--prussia);
+  overflow: hidden;
+
+  // Absolute, so that no image proportion can stretch the oval.
+  img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 25%;
+  }
+}
+
+.oval__note {
+  place-self: center;
+  max-width: 13em;
+  font: 400 21px/1.35 var(--font-manifesto);
+}
+
+.retry {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 3px solid var(--prussia);
+  background: transparent;
+  color: inherit;
+  font: 400 16px/1.2 var(--font-manifesto);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--prussia);
+    color: var(--avorio);
+  }
+
+  &:focus-visible {
+    outline-color: var(--vermiglio);
+  }
+}
+
+h2 {
+  font-size: 36px;
+  line-height: 1.1;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.description {
+  max-width: 42ch;
+  margin: 10px auto 0;
+  font-style: italic;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.reset-error {
+  max-width: 40ch;
+  margin: 18px auto 0;
+  color: var(--senape);
+  font-weight: 700;
+}
+
+.disclaimer {
+  max-width: 54ch;
+  margin: 18px auto 0;
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.empty {
+  display: grid;
+  gap: 22px;
+  align-content: center;
+  justify-items: center;
+  min-height: 100dvh;
+  padding: 32px 24px;
+  text-align: center;
+
+  h1 {
+    font-size: clamp(36px, 6vw, 72px);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 44ch;
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .verdict {
+    gap: 40px;
+    padding: 32px;
+  }
+}
+
+@media (max-width: 860px) {
+  .verdict {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+    padding: 28px 20px 40px;
+  }
+
+  .score {
+    font-size: 96px;
+  }
+
+  .zone {
+    padding: 8px 22px 10px;
+    font-size: 42px;
+  }
+
+  .oval {
+    width: min(100%, 270px);
+  }
+
+  h2 {
+    font-size: 30px;
+  }
+}
