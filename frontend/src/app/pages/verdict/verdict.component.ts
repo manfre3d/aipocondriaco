@@ -11,6 +11,7 @@ import { GaugeComponent } from '../../shared/gauge/gauge.component';
   templateUrl: './verdict.component.html',
   styleUrl: './verdict.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'sheet' },
 })
 export class VerdictComponent {
   protected readonly store = inject(ConsultationStore);

@@ -8,9 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink, Scroll } from '@angular/router';
-import { filter } from 'rxjs';
+import { RouterLink } from '@angular/router';
 import { ConsultationStore } from '../../core/consultation.store';
 import { zoneFor } from '../../core/zones';
 import { GaugeComponent } from '../../shared/gauge/gauge.component';
@@ -25,11 +23,10 @@ const END_TOLERANCE = 2;
   templateUrl: './consultation.component.html',
   styleUrl: './consultation.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(window:scroll)': 'trackReader()', '(window:resize)': 'keepEnd()' },
+  host: { '(window:resize)': 'keepEnd()' },
 })
 export class ConsultationComponent {
   protected readonly store = inject(ConsultationStore);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   @ViewChild('libretto', { static: true }) private readonly libretto!: ElementRef<HTMLElement>;
   @ViewChild('field', { static: true }) private readonly field!: ElementRef<HTMLTextAreaElement>;
@@ -67,10 +64,6 @@ export class ConsultationComponent {
       this.keepEnd();
     });
     document.fonts.ready.then(() => this.keepEnd());
-    // The router scrolls to the top right after this event, a saved consultation resumes from its end.
-    inject(Router)
-      .events.pipe(filter((event) => event instanceof Scroll), takeUntilDestroyed())
-      .subscribe(() => queueMicrotask(() => this.keepEnd()));
   }
 
   protected onEnter(event: Event): void {
@@ -97,27 +90,19 @@ export class ConsultationComponent {
     this.field.nativeElement.focus();
   }
 
-  /**
-   * On wide screens the libretto scrolls, on small ones the page does: the other never moves.
-   * Only a movement upwards lets go of the end, because streamed text can grow before its scroll event arrives.
-   */
+  /** Only a movement upwards lets go of the end, because streamed text can grow before its scroll event arrives. */
   protected trackReader(): void {
     const { scrollHeight, scrollTop, clientHeight } = this.libretto.nativeElement;
-    const pageBelow = this.host.nativeElement.getBoundingClientRect().bottom - window.innerHeight;
-    const below = Math.max(scrollHeight - scrollTop - clientHeight, pageBelow);
-    const position = scrollTop + window.scrollY;
-
-    if (below < END_TOLERANCE) this.following = true;
-    else if (position < this.readerPosition) this.following = false;
-    this.readerPosition = position;
+    if (scrollHeight - scrollTop - clientHeight < END_TOLERANCE) this.following = true;
+    else if (scrollTop < this.readerPosition) this.following = false;
+    this.readerPosition = scrollTop;
   }
 
   protected keepEnd(): void {
     if (!this.following) return;
     const libretto = this.libretto.nativeElement;
     libretto.scrollTop = libretto.scrollHeight;
-    this.host.nativeElement.scrollIntoView({ block: 'end' });
-    this.readerPosition = libretto.scrollTop + window.scrollY;
+    this.readerPosition = libretto.scrollTop;
   }
 }
 

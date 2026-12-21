@@ -9,5 +9,6 @@ import { GaugeComponent } from '../../shared/gauge/gauge.component';
   templateUrl: './intro.component.html',
   styleUrl: './intro.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'sheet' },
 })
 export class IntroComponent {}

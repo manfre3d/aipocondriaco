@@ -35,7 +35,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 394px;
   gap: 33px;
-  padding: 25px calc(var(--gutter) - 7px) 25px var(--gutter);
+  padding-block: clamp(10px, 2.6dvh, 25px);
+  padding-inline: var(--gutter) calc(var(--gutter) - 7px);
 }
 
 .libretto {
@@ -170,20 +171,25 @@
 .side {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: clamp(14px, 2.4dvh, 22px);
   padding: 7px;
   overflow: auto;
 }
 
 .dial {
   flex: none;
-  padding: 20px 20px 16px;
+  padding: clamp(12px, 2dvh, 20px) 20px clamp(10px, 1.8dvh, 16px);
   text-align: center;
 }
 
+.dial app-gauge {
+  max-width: 40dvh;
+  margin-inline: auto;
+}
+
 .dial__score {
-  margin-top: 12px;
-  font: 400 60px/1 var(--font-manifesto);
+  margin-top: 10px;
+  font: 400 clamp(44px, 6.4dvh, 60px) / 1 var(--font-manifesto);
 }
 
 .dial__caption {
@@ -195,6 +201,7 @@
 
 .record {
   font-size: 16px;
+  line-height: 1.45;
 
   h2 {
     margin-bottom: 10px;
@@ -264,47 +271,7 @@
   line-height: 1.4;
 }
 
-// Small screens, and low ones such as a phone on its side: the page scrolls, the form stays at hand.
-@media (max-width: 900px), (max-height: 600px) {
-  :host {
-    --gutter: 14px;
-    height: auto;
-    min-height: 100dvh;
-  }
-
-  .bar {
-    gap: 12px;
-    padding-block: 12px;
-  }
-
-  .bar__name {
-    font-size: clamp(19px, 6vw, 24px);
-  }
-
-  .bar__sub,
-  .record {
-    display: none;
-  }
-
-  .bar__reset {
-    padding: 9px 11px;
-    font-size: 15px;
-  }
-
-  // Not a grid: a sticky grid item cannot leave its own row.
-  .room {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    padding: 7px var(--gutter) 14px;
-  }
-
-  .side {
-    order: -1;
-    padding: 7px 0;
-    overflow: visible;
-  }
-
+@mixin dial-beside-score {
   .dial {
     display: grid;
     grid-template-columns: minmax(0, 170px) minmax(min-content, 1fr);
@@ -321,18 +288,72 @@
   .dial__caption {
     font-size: 15px;
   }
+}
 
-  .libretto {
-    flex: 1;
-    padding: 20px 18px;
-    overflow: visible;
+@media (min-width: 901px) and (max-height: 740px) {
+  @include dial-beside-score;
+
+  .bar {
+    padding-block: 9px;
   }
 
   .ask {
-    position: sticky;
-    bottom: 0;
+    padding-block: 13px 9px;
+  }
+}
+
+// Narrow windows: the dial lies above the libretto, which stays the only part that scrolls.
+@media (max-width: 900px) {
+  @include dial-beside-score;
+
+  :host {
+    --gutter: 14px;
+  }
+
+  .bar {
+    gap: 12px;
+    padding-block: 10px;
+  }
+
+  .bar__name {
+    font-size: clamp(19px, 6vw, 24px);
+  }
+
+  .bar__sub,
+  .record {
+    display: none;
+  }
+
+  .bar__reset {
+    padding: 9px 11px;
+    font-size: 15px;
+  }
+
+  .room {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    padding: 7px var(--gutter);
+  }
+
+  .side {
+    order: -1;
+    overflow: visible;
+  }
+
+  // After a serious reply the room goes to the reply.
+  .side--suspended {
+    display: none;
+  }
+
+  .libretto {
+    grid-row: -2;
+    padding: 18px;
+  }
+
+  .ask {
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 13px 14px;
+    gap: 11px 14px;
     padding: 11px calc(var(--gutter) + 3px) 8px;
   }
 
@@ -357,43 +378,63 @@
   }
 }
 
-@media (max-height: 600px) and (min-width: 600px) {
+@media (max-width: 599px) and (max-height: 779px) {
+  .dial {
+    grid-template-columns: minmax(0, 124px) minmax(min-content, 1fr);
+    padding: 6px 12px;
+  }
+
+  .dial__score {
+    font-size: 30px;
+  }
+}
+
+// Low and narrow, as with the keyboard open: the dialogue needs the room of the dial.
+@media (max-width: 599px) and (max-height: 520px) {
+  .side {
+    display: none;
+  }
+}
+
+// A phone on its side: dial and dialogue side by side.
+@media (min-width: 600px) and (max-height: 520px) {
+  .bar {
+    padding-block: 5px;
+  }
+
+  .room {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 210px;
+  }
+
+  .room:has(.side--suspended) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    order: 0;
+  }
+
+  .dial {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .dial__score {
+    font-size: 30px;
+  }
+
   .ask {
     grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 5px 14px;
+    padding-block: 9px 5px;
+  }
+
+  .ask .btn {
+    padding-block: 10px;
   }
 
   .ask__verdict {
     grid-column: auto;
-  }
-}
-
-@media (max-width: 900px) and (min-height: 601px) {
-  .bar {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: var(--prussia);
-  }
-}
-
-// The score stays in sight while the dialogue scrolls, where there is room for both.
-@media (max-width: 900px) and (min-height: 701px) {
-  .bar {
-    height: 64px;
-  }
-
-  .side {
-    position: sticky;
-    top: 64px;
-    z-index: 1;
-    margin-inline: -7px;
-    padding: 14px 14px 13px;
-    background: var(--prussia);
-  }
-
-  // After a serious reply the room goes to the reply. Only the position changes: a different height
-  // would move the page and look like the reader scrolling up.
-  .side--scrolling {
-    position: static;
   }
 }

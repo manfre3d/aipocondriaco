@@ -1,16 +1,20 @@
 .verdict {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
+  grid-template-rows: minmax(min-content, 1fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   gap: 56px;
-  align-items: center;
+  width: 100%;
   max-width: 1440px;
-  min-height: 100dvh;
   margin: 0 auto;
-  padding: 32px 72px;
+  padding: clamp(16px, 3.6dvh, 40px) clamp(24px, 5vw, 72px);
 }
 
 .measure,
 .medallion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
   text-align: center;
 }
@@ -24,39 +28,50 @@
 }
 
 .gauge {
-  max-width: 600px;
-  margin: 18px auto 0;
+  max-width: min(600px, 70dvh);
+  margin-top: clamp(10px, 2dvh, 18px);
+}
+
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 32px;
+  margin-top: clamp(10px, 2dvh, 20px);
 }
 
 .score {
-  margin-top: 14px;
-  font: 400 130px/0.9 var(--font-manifesto);
+  font: 400 clamp(64px, 15dvh, 130px) / 0.9 var(--font-manifesto);
 
   small {
-    font-size: 40px;
+    font-size: 0.31em;
   }
 }
 
 .zone {
   display: inline-block;
-  margin-top: 18px;
-  padding: 10px 28px 12px;
-  font: 400 60px/1.1 var(--font-manifesto);
+  padding: 0.16em 0.46em 0.2em;
+  font: 400 clamp(30px, 6.4dvh, 56px) / 1.1 var(--font-manifesto);
   transform: rotate(-3deg);
 }
 
 .history {
-  margin-top: 24px;
+  margin-top: clamp(12px, 2.4dvh, 24px);
   font-size: 16px;
-  text-wrap: pretty;
+  line-height: 1.45;
+  text-wrap: balance;
 }
 
+// The portrait takes the height that the words leave free.
 .oval {
   position: relative;
   display: grid;
-  width: min(100%, 392px);
+  flex: 1 1 0;
+  min-height: 170px;
+  max-height: 490px;
   aspect-ratio: 4 / 5;
-  margin: 10px auto 34px;
+  margin: 10px 10px clamp(18px, 3.4dvh, 34px);
   border: 6px solid var(--senape);
   border-radius: 50%;
   outline: 2px solid var(--avorio);
@@ -101,16 +116,18 @@
 }
 
 h2 {
-  font-size: 36px;
+  font-size: clamp(24px, 4.4dvh, 36px);
   line-height: 1.1;
   text-wrap: balance;
   overflow-wrap: break-word;
 }
 
 .description {
-  max-width: 42ch;
-  margin: 10px auto 0;
+  max-width: 48ch;
+  margin-top: 8px;
+  font-size: clamp(15px, 2.1dvh, 17px);
   font-style: italic;
+  line-height: 1.5;
   text-wrap: pretty;
 }
 
@@ -119,22 +136,14 @@ h2 {
   flex-wrap: wrap;
   gap: 16px;
   justify-content: center;
-  margin-top: 24px;
+  margin-top: clamp(14px, 2.6dvh, 24px);
 }
 
 .reset-error {
   max-width: 40ch;
-  margin: 18px auto 0;
+  margin-top: 14px;
   color: var(--senape);
   font-weight: 700;
-}
-
-.disclaimer {
-  max-width: 54ch;
-  margin: 18px auto 0;
-  font-size: 15px;
-  line-height: 1.5;
-  text-wrap: balance;
 }
 
 .empty {
@@ -142,7 +151,6 @@ h2 {
   gap: 22px;
   align-content: center;
   justify-items: center;
-  min-height: 100dvh;
   padding: 32px 24px;
   text-align: center;
 
@@ -161,31 +169,143 @@ h2 {
 @media (max-width: 1100px) {
   .verdict {
     gap: 40px;
-    padding: 32px;
+  }
+
+  .actions .btn {
+    padding: 13px 18px;
+    font-size: 18px;
   }
 }
 
-@media (max-width: 860px) {
+// One column: the measurement becomes a band above the portrait.
+@media (max-width: 860px) and (min-height: 521px) {
   .verdict {
+    grid-template-rows: auto minmax(min-content, 1fr);
     grid-template-columns: minmax(0, 1fr);
-    gap: 44px;
-    padding: 28px 20px 40px;
+    gap: clamp(12px, 2.4dvh, 32px);
+    padding: clamp(12px, 2.2dvh, 28px) 18px;
+  }
+
+  .measure {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 8px 16px;
+
+    h1,
+    .history {
+      grid-column: 1 / -1;
+    }
+
+    h1 {
+      font-size: clamp(12px, 3.8vw, 22px);
+    }
+  }
+
+  .gauge,
+  .readout,
+  .history {
+    margin-top: 0;
+  }
+
+  .readout {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 10px;
   }
 
   .score {
-    font-size: 96px;
+    font-size: clamp(48px, 15vw, 96px);
   }
 
   .zone {
-    padding: 8px 22px 10px;
-    font-size: 42px;
+    font-size: clamp(20px, 6vw, 42px);
+  }
+
+  .history {
+    font-size: 14px;
+  }
+
+  .actions {
+    flex-wrap: nowrap;
+    gap: 14px;
+
+    .btn {
+      padding: 12px 8px;
+      font-size: clamp(13px, 3.8vw, 18px);
+      white-space: nowrap;
+    }
+  }
+}
+
+@media (max-width: 599px) and (max-height: 859px) {
+  .history span {
+    display: none;
   }
 
   .oval {
-    width: min(100%, 270px);
+    min-height: 150px;
+    margin-bottom: 18px;
   }
 
   h2 {
-    font-size: 30px;
+    font-size: clamp(18px, 5.8vw, 24px);
+  }
+
+  .description {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+}
+
+// A phone on its side: the portrait stands beside its caption.
+@media (max-height: 520px) {
+  .verdict {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 28px;
+  }
+
+  .measure h1 {
+    font-size: 16px;
+  }
+
+  .score {
+    font-size: 48px;
+  }
+
+  .zone {
+    font-size: 24px;
+  }
+
+  .history {
+    font-size: 14px;
+
+    span {
+      display: none;
+    }
+  }
+
+  .medallion {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    column-gap: 14px;
+  }
+
+  .oval {
+    grid-row: 1 / span 4;
+    align-self: center;
+    height: 56dvh;
+    min-height: 0;
+    margin-bottom: 10px;
+  }
+
+  h2 {
+    align-self: end;
+  }
+
+  .actions .btn {
+    padding: 10px 12px;
+    font-size: 15px;
   }
 }
