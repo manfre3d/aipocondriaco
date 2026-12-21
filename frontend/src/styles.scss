@@ -69,6 +69,7 @@ h3,
 h4 {
   font-family: var(--font-manifesto);
   font-weight: 400;
+  letter-spacing: 0.01em;
 }
 
 :focus-visible {
@@ -84,13 +85,17 @@ h4 {
   background: var(--vermiglio-fondo);
   color: var(--avorio);
   font: 400 20px/1 var(--font-manifesto);
+  letter-spacing: 0.02em;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
 
-  &:hover {
-    outline-color: var(--vermiglio-hover);
-    background: var(--vermiglio-hover);
+  /* On touch screens the hover state would stay on after the tap. */
+  @media (hover: hover) {
+    &:hover {
+      outline-color: var(--vermiglio-hover);
+      background: var(--vermiglio-hover);
+    }
   }
 
   &:focus-visible {
@@ -108,14 +113,61 @@ h4 {
   outline-color: transparent;
   background: transparent;
 
-  &:hover {
-    outline-color: transparent;
-    background: var(--avorio);
-    color: var(--prussia);
+  @media (hover: hover) {
+    &:hover {
+      outline-color: transparent;
+      background: var(--avorio);
+      color: var(--prussia);
+    }
+  }
+}
+
+.poster {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(38%, 480px);
+  gap: 36px 72px;
+  align-content: center;
+  max-width: 1440px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 40px clamp(32px, 5.55vw, 80px);
+
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    align-content: start;
+    padding: 26px 18px 40px;
+  }
+}
+
+/* The display sizes are in cqi so that each line fills the measure at any width. */
+.poster__head {
+  grid-column: 1 / -1;
+  container-type: inline-size;
+}
+
+.poster__promise {
+  margin-top: 0.2em;
+  color: var(--senape);
+  font: 400 4.32cqi/1.15 var(--font-manifesto);
+  letter-spacing: 0.01em;
+}
+
+/* The outer rule of the frame is an outline: the margin lines it up with the text. */
+.poster__dial {
+  margin: 7px;
+  padding: 26px 32px 18px;
+
+  @media (max-width: 860px) {
+    justify-self: center;
+    width: calc(100% - 14px);
+    max-width: 520px;
+    padding: 18px 16px 14px;
   }
 }
 
 .frame {
+  background: var(--prussia-scuro);
   border: 3px solid var(--avorio);
   outline: 1px solid var(--avorio);
   outline-offset: 6px;

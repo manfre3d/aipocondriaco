@@ -28,7 +28,7 @@
     }
   </section>
 
-  <aside class="side">
+  <aside class="side" [class.side--scrolling]="store.suspended()">
     <div class="dial frame">
       <app-gauge [value]="store.score() ?? 100" [attr.aria-hidden]="store.score() === null ? true : null" />
       <div class="dial__readout" aria-live="polite" aria-atomic="true">

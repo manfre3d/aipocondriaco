@@ -45,6 +45,8 @@ export class ConsultationStore {
   readonly busy = computed(() => this._streaming() || this._measuring());
   /** Null until the first measurement. */
   readonly score = computed(() => this._scores().at(-1) ?? null);
+  /** A serious reply ends the comedy until reset. */
+  readonly suspended = computed(() => this._messages().some((message) => message.serious));
   readonly verdictReady = computed(() => this._scores().length > 0 && !this.busy());
 
   /** Resolves to false when the message could not be delivered, so the page can restore the draft. */
@@ -67,9 +69,17 @@ export class ConsultationStore {
       this._streaming.set(false);
     }
 
-    if (!this._messages().at(-1)?.serious) await this.measure();
     this.save();
+    if (!this._messages().at(-1)?.serious) {
+      await this.measure();
+      this.save();
+    }
     return true;
+  }
+
+  /** The error belongs to the page that caused it: a page that opens starts without one. */
+  clearError(): void {
+    this._error.set(null);
   }
 
   async paintPortrait(): Promise<void> {
@@ -107,7 +117,7 @@ export class ConsultationStore {
     const showAtOnce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let reply: Message = { role: 'doctor', text: '' };
 
-    for await (const event of this.api.streamReply(message)) {
+    for await (const event of this.api.streamReply(message, this.suspended())) {
       reply = 'delta' in event ? { ...reply, text: reply.text + event.delta } : { ...reply, serious: true };
       if (!showAtOnce) this.replaceLastMessage(reply);
     }

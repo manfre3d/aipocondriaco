@@ -1,32 +1,10 @@
 .lost {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) min(38%, 480px);
-  gap: 44px 72px;
-  align-content: center;
   align-items: center;
-  max-width: 1440px;
-  min-height: 100dvh;
-  margin: 0 auto;
-  padding: 40px clamp(32px, 5.55vw, 80px);
-}
-
-/* The display sizes are in cqi so that each line fills the measure at any width. */
-.head {
-  grid-column: 1 / -1;
-  container-type: inline-size;
 }
 
 h1 {
   font-size: 11.3cqi;
   line-height: 0.95;
-  letter-spacing: 0.01em;
-}
-
-.verdict {
-  margin-top: 0.3em;
-  color: var(--senape);
-  font: 400 4.32cqi/1.15 var(--font-manifesto);
-  letter-spacing: 0.01em;
 }
 
 .text {
@@ -47,24 +25,14 @@ h1 {
 
 .dial {
   grid-area: 2 / 2;
-  margin: 7px;
-  padding: 26px 32px 14px;
-  background: var(--prussia-scuro);
 }
 
 @media (max-width: 860px) {
-  .lost {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 26px;
-    align-content: start;
-    padding: 26px 18px 40px;
-  }
-
   h1 {
     font-size: 21cqi;
   }
 
-  .verdict {
+  .poster__promise {
     font-size: 6.2cqi;
   }
 
@@ -76,12 +44,5 @@ h1 {
   .text p {
     margin-bottom: 26px;
     font-size: 18px;
-  }
-
-  .dial {
-    justify-self: center;
-    width: calc(100% - 14px);
-    max-width: 520px;
-    padding: 18px 16px 10px;
   }
 }

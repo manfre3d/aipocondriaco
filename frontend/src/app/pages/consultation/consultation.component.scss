@@ -22,6 +22,7 @@
 .bar__sub {
   color: var(--senape);
   font: 400 18px/1.2 var(--font-manifesto);
+  letter-spacing: 0.02em;
 }
 
 .bar__reset {
@@ -63,6 +64,7 @@
   margin-bottom: 4px;
   color: var(--prussia);
   font: 400 20px/1.2 var(--font-manifesto);
+  letter-spacing: 0.02em;
 }
 
 .line--patient {
@@ -126,6 +128,7 @@
     margin-top: 12px;
     color: var(--prussia);
     font: 400 18px/1.3 var(--font-manifesto);
+    letter-spacing: 0.02em;
   }
 
   ul,
@@ -175,7 +178,6 @@
 .dial {
   flex: none;
   padding: 20px 20px 16px;
-  background: var(--prussia-scuro);
   text-align: center;
 }
 
@@ -188,6 +190,7 @@
   margin-top: 6px;
   color: var(--senape);
   font: 400 20px/1.2 var(--font-manifesto);
+  letter-spacing: 0.02em;
 }
 
 .record {
@@ -198,6 +201,7 @@
     color: var(--senape);
     font-size: 22px;
     line-height: 1.1;
+    letter-spacing: 0.02em;
   }
 
   dl {
@@ -287,9 +291,10 @@
     font-size: 15px;
   }
 
+  // Not a grid: a sticky grid item cannot leave its own row.
   .room {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 7px;
     padding: 7px var(--gutter) 14px;
   }
@@ -318,6 +323,7 @@
   }
 
   .libretto {
+    flex: 1;
     padding: 20px 18px;
     overflow: visible;
   }
@@ -367,5 +373,27 @@
     top: 0;
     z-index: 1;
     background: var(--prussia);
+  }
+}
+
+// The score stays in sight while the dialogue scrolls, where there is room for both.
+@media (max-width: 900px) and (min-height: 701px) {
+  .bar {
+    height: 64px;
+  }
+
+  .side {
+    position: sticky;
+    top: 64px;
+    z-index: 1;
+    margin-inline: -7px;
+    padding: 14px 14px 13px;
+    background: var(--prussia);
+  }
+
+  // After a serious reply the room goes to the reply. Only the position changes: a different height
+  // would move the page and look like the reader scrolling up.
+  .side--scrolling {
+    position: static;
   }
 }

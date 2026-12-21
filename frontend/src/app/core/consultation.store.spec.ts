@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { ConsultationApi } from './consultation.api';
 import { ConsultationStore } from './consultation.store';
 import { StreamEvent } from './models';
@@ -49,6 +49,23 @@ describe('ConsultationStore', () => {
     expect(store.messages().at(-1)?.serious).toBeTrue();
     expect(api.getHealthScore).not.toHaveBeenCalled();
     expect(store.score()).toBeNull();
+  });
+
+  it('tells the server that the comedy is over, even after a reload', async () => {
+    replyWith({ serious: true }, { delta: '<p>Chiami il 112.</p>' });
+    await createStore().send('dolore al petto');
+    const restored = createStore();
+    expect(restored.suspended()).toBeTrue();
+    await restored.send('gomito');
+    expect(api.streamReply.calls.allArgs()).toEqual([['dolore al petto', false], ['gomito', true]]);
+  });
+
+  it('saves the reply before the measurement, which a reload can interrupt', async () => {
+    api.getHealthScore.and.returnValue(NEVER);
+    const store = createStore();
+    store.send('gomito');
+    while (!store.measuring()) await Promise.resolve();
+    expect(createStore().messages().length).toBe(3);
   });
 
   it('rolls the exchange back when the stream fails', async () => {

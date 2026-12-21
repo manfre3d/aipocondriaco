@@ -13,11 +13,11 @@ export class ConsultationApi {
   private readonly http = inject(HttpClient);
 
   /** Uses fetch because HttpClient cannot expose a response body while it streams. */
-  async *streamReply(message: string): AsyncGenerator<StreamEvent> {
+  async *streamReply(message: string, suspended: boolean): AsyncGenerator<StreamEvent> {
     const response = await fetch('/prompts/stream', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Session-ID': getSessionId() },
-      body: JSON.stringify({ messagePrompt: message }),
+      body: JSON.stringify({ messagePrompt: message, suspended }),
     });
     if (!response.ok || !response.body) throw new Error(`Stream failed: ${response.status}`);
 

@@ -19,6 +19,8 @@ class FakeStore {
   readonly busy = computed(() => this.streaming() || this.measuring());
   readonly score = computed(() => this.scores().at(-1) ?? null);
   readonly verdictReady = computed(() => this.scores().length > 0 && !this.busy());
+  readonly suspended = computed(() => this.messages().some((message) => message.serious));
+  readonly clearError = jasmine.createSpy('clearError');
   readonly send = jasmine.createSpy('send').and.resolveTo(true);
   readonly reset = jasmine.createSpy('reset').and.resolveTo(true);
 }
@@ -325,6 +327,14 @@ describe('ConsultationComponent', () => {
       expect(verdict().classList).not.toContain('btn--quiet');
       expect(button('Invia').classList).toContain('btn--quiet');
     });
+  });
+
+  it('does not push the verdict after a serious reply', () => {
+    store.scores.set([64, 41, 17, 3]);
+    store.messages.set([GREETING, { role: 'doctor', text: '<p>Chiami il 112.</p>', serious: true }]);
+    fixture.detectChanges();
+    expect(button('Ascolta il verdetto').classList).toContain('btn--quiet');
+    expect(button('Invia').classList).not.toContain('btn--quiet');
   });
 
   describe('restart', () => {

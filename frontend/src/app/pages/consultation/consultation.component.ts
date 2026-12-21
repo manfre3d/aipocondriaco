@@ -37,7 +37,9 @@ export class ConsultationComponent {
   protected readonly draft = signal('');
   protected readonly canSend = computed(() => !!this.draft().trim() && !this.store.busy());
   protected readonly canReset = computed(() => !this.store.busy() && !this.store.painting());
-  protected readonly verdictDue = computed(() => this.store.scores().length >= SCORES_FOR_VERDICT);
+  protected readonly verdictDue = computed(
+    () => this.store.scores().length >= SCORES_FOR_VERDICT && !this.store.suspended(),
+  );
   protected readonly recordEntries = computed(() => Object.entries(this.store.record()));
 
   protected readonly gaugeCaption = computed(() => {
@@ -59,6 +61,7 @@ export class ConsultationComponent {
   private readerPosition = 0;
 
   constructor() {
+    this.store.clearError();
     afterRender(() => {
       this.trackReader();
       this.keepEnd();

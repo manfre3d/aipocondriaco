@@ -79,6 +79,8 @@ function createPromptsRouter(genAI, { chunkDelay = 18 } = {}) {
     }
 
     const session = getSession(req);
+    // Sessions live in memory: after a restart only the client still knows that the comedy is over.
+    if (req.body.suspended === true) session.suspended = true;
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");
     res.setHeader("Connection", "keep-alive");

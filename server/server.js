@@ -1,5 +1,4 @@
 const express = require("express");
-const cors = require('cors');
 const path = require('path');
 require("dotenv").config();
 const { GoogleGenerativeAI } = require("@google/generative-ai");
@@ -7,7 +6,6 @@ const app = express();
 
 app.use(logger);
 app.use(express.json());
-app.use(cors());
 
 // Null without an API key: the prompts route then runs the scripted demo
 const genAI = process.env.GEMINI_API_KEY ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY) : null;

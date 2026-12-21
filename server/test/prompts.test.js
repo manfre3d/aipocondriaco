@@ -16,11 +16,11 @@ async function startApi(t, genAI = null, chunkDelay = 0) {
 
   const base = `http://localhost:${server.address().port}/prompts`;
   const headers = (session) => ({ "Content-Type": "application/json", "X-Session-ID": session });
-  const post = (messagePrompt, session = "a", options = {}) =>
+  const post = (messagePrompt, session = "a", { suspended, ...options } = {}) =>
     fetch(`${base}/stream`, {
       method: "POST",
       headers: headers(session),
-      body: JSON.stringify({ messagePrompt }),
+      body: JSON.stringify({ messagePrompt, suspended }),
       ...options,
     });
   const get = async (path, session = "a") => {
@@ -137,6 +137,13 @@ test("demo: after a serious reply the comedy stops until reset", async (t) => {
   await api.reset();
   assert.ok(!(await api.send("Mi prude il gomito")).some((event) => event.serious));
   assert.equal(await api.score(), 64);
+});
+
+test("a restarted server keeps the comedy suspended when the client says so", async (t) => {
+  const api = await startApi(t);
+  const response = await api.post("Mi prude il gomito", "a", { suspended: true });
+  assert.match(await response.text(), /"serious":true[^]+Ricomincia/);
+  assertSeriousReply(await api.send("Mi prude il naso"));
 });
 
 test("demo: an interrupted reply does not advance the sequence", async (t) => {
