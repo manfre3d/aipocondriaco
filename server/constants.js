@@ -1,5 +1,5 @@
-const GEMINI_MODEL_TEXT = "gemini-2.0-flash";
-const GEMINI_MODEL_IMAGE = "gemini-2.0-flash-exp-image-generation";
+const GEMINI_MODEL_TEXT = "gemini-3.6-flash";
+const GEMINI_MODEL_IMAGE = "gemini-nano-banana-3";
 
 // The model opens its reply with this when the symptom may be real: see routes/prompts.js.
 const SERIOUS_MARKER = "[SERIO]";
